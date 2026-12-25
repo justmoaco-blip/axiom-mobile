@@ -50,6 +50,32 @@ object LocalModelCatalog {
     private const val EDGE_RAM = 4 * GIB
     private const val EDGE_WEIGHTS_BYTES = 2_485_562_304
 
+    /**
+     * Low-memory starter for devices with 3 GB physical RAM.
+     * This is deliberately a small 0.5B model, not a claim that it can reliably plan every task.
+     * Context is capped at 2048 to keep the KV cache and working memory bounded.
+     */
+    private const val QWEN_STARTER_CONTEXT = 2048
+    private const val QWEN_STARTER_RAM = 1_342_177_280L // 1.25 GiB, including runtime headroom
+    private const val QWEN_STARTER_WEIGHTS_BYTES = 397_813_696L
+
+    val QWEN_05B_STARTER =
+        LocalModelSpec(
+            id = "qwen2.5-0.5b-instruct-q4km",
+            name = "Qwen2.5 0.5B Instruct · Q4_K_M (low-memory starter)",
+            summary = "Small offline starter for 3 GB phones. Complex planning and long instructions may exceed its capability.",
+            weights =
+                LocalModelFile(
+                    "Qwen2.5-0.5B-Instruct-Q4_K_M.gguf",
+                    "https://huggingface.co/Dexter4471/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf",
+                    QWEN_STARTER_WEIGHTS_BYTES,
+                ),
+            contextSize = QWEN_STARTER_CONTEXT,
+            ramBytes = QWEN_STARTER_RAM,
+            hub = ModelHub.HUGGING_FACE.name,
+            repo = "Dexter4471/Qwen2.5-0.5B-Instruct-GGUF",
+        )
+
     val GLM_EDGE_4B =
         LocalModelSpec(
             id = "glm-edge-4b-chat",
@@ -66,5 +92,5 @@ object LocalModelCatalog {
             repo = ModelHub.HF_MIRROR.exampleRepo,
         )
 
-    val LEGACY: List<LocalModelSpec> = listOf(GLM_EDGE_4B)
+    val LEGACY: List<LocalModelSpec> = listOf(QWEN_05B_STARTER, GLM_EDGE_4B)
 }

@@ -1,0 +1,119 @@
+name: AXIOM MOBILE APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - axiom-mobile/offline-foundation
+    paths:
+      - "app/**"
+      - "vendor/**"
+      - "scripts/**"
+      - "gradle/**"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - "gradle.properties"
+      - "Makefile"
+      - ".github/workflows/axiom-mobile-apk.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: axiom-mobile-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-foss-debug:
+    name: Build installable FOSS debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Checkout full source and submodules
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          submodules: true
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          java-version: "17"
+          distribution: temurin
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: "1.25.6"
+
+      - name: Set up Rust for Android
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,x86_64-linux-android
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Download pinned speech runtime
+        run: python3 scripts/fetch_sherpa_onnx.py
+
+      - name: Cache Cloudflared Android native libraries
+        id: cache-cloudflared
+        uses: actions/cache@v6
+        with:
+          path: |
+            app/src/main/jniLibs/arm64-v8a/libcloudflared.so
+            app/src/main/jniLibs/x86_64/libcloudflared.so
+          key: axiom-cloudflared-${{ runner.os }}-${{ hashFiles('.gitmodules', 'vendor/cloudflared/**/*.go', 'vendor/cloudflared/go.sum') }}
+
+      - name: Compile Cloudflared for Android
+        if: steps.cache-cloudflared.outputs.cache-hit != 'true'
+        run: make compile-cloudflared
+
+      - name: Cache ngrok Android native libraries
+        id: cache-ngrok
+        uses: actions/cache@v6
+        with:
+          path: |
+            app/src/main/jniLibs/arm64-v8a/libngrok_java.so
+            app/src/main/jniLibs/x86_64/libngrok_java.so
+            vendor/ngrok-java/ngrok-java/target/ngrok-java-1.2.0-SNAPSHOT.jar
+            vendor/ngrok-java/ngrok-java-native/target/ngrok-java-native-classes.jar
+          key: axiom-ngrok-${{ runner.os }}-${{ hashFiles('.gitmodules', 'vendor/ngrok-java/**/*.toml', 'vendor/ngrok-java/**/pom.xml', 'vendor/ngrok-java/ngrok-java-native/src/**') }}
+
+      - name: Compile ngrok-java native for Android
+        if: steps.cache-ngrok.outputs.cache-hit != 'true'
+        run: make compile-ngrok-native
+        env:
+          JAVA_11_HOME: ${{ env.JAVA_HOME }}
+          JAVA_17_HOME: ${{ env.JAVA_HOME }}
+
+      - name: Cache DB-IP source data
+        uses: actions/cache@v6
+        with:
+          path: .dbip-cache
+          key: axiom-dbip-${{ runner.os }}-${{ format('{0:yyyy-MM}', github.run_started_at) }}
+
+      - name: Build FOSS debug APK
+        run: ./gradlew assembleFossDebug
+
+      - name: Verify APK exists and report size
+        run: |
+          APK="app/build/outputs/apk/foss/debug/app-foss-debug.apk"
+          test -s "$APK"
+          ls -lh "$APK"
+          sha256sum "$APK" | tee app/build/outputs/apk/foss/debug/app-foss-debug.apk.sha256
+
+      - name: Upload AXIOM MOBILE APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: axiom-mobile-foss-debug
+          path: |
+            app/build/outputs/apk/foss/debug/app-foss-debug.apk
+            app/build/outputs/apk/foss/debug/app-foss-debug.apk.sha256
+          retention-days: 30
