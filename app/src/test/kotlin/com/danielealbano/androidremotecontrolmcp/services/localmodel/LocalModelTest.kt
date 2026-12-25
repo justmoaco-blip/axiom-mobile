@@ -133,12 +133,8 @@ class LocalModelTest {
                 val result = f.download(checked)
 
                 assertTrue(result.isFailure)
-                assertTrue(
-                    result.exceptionOrNull()
-                        ?.message
-                        .orEmpty()
-                        .contains("SHA-256"),
-                )
+                val errorMessage = result.exceptionOrNull()?.message.orEmpty()
+                assertTrue(errorMessage.contains("SHA-256"))
                 assertTrue(File(f.dir(checked), "w.gguf.part").exists())
                 assertFalse(File(f.dir(checked), "w.gguf").exists())
             }

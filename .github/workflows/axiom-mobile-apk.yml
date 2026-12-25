@@ -97,7 +97,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: .dbip-cache
-          key: axiom-dbip-${{ runner.os }}-${{ format('{0:yyyy-MM}', github.run_started_at) }}
+          key: axiom-dbip-${{ runner.os }}-v1
 
       - name: Build FOSS debug APK
         run: ./gradlew assembleFossDebug
