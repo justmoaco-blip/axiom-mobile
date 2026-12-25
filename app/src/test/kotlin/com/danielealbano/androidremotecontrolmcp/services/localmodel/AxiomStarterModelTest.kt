@@ -10,6 +10,7 @@ class AxiomStarterModelTest {
         val model = LocalModelCatalog.QWEN_05B_STARTER
 
         assertEquals(397_813_696L, model.downloadBytes)
+        assertEquals("3f8dca9ac6fd0a8c8300e1ff1141866ff2d0bc1388e3b74d9db08043b42ab758", model.weights.sha256)
         assertEquals(
             "https://huggingface.co/Dexter4471/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf",
             model.weights.url,

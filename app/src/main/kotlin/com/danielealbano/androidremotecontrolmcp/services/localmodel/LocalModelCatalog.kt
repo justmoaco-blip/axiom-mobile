@@ -8,6 +8,8 @@ data class LocalModelFile(
     val name: String,
     val url: String,
     val bytes: Long,
+    /** Optional SHA-256 checksum, checked before a downloaded file is installed. */
+    val sha256: String = "",
 )
 
 /**
@@ -69,6 +71,7 @@ object LocalModelCatalog {
                     "Qwen2.5-0.5B-Instruct-Q4_K_M.gguf",
                     "https://huggingface.co/Dexter4471/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf",
                     QWEN_STARTER_WEIGHTS_BYTES,
+                    "3f8dca9ac6fd0a8c8300e1ff1141866ff2d0bc1388e3b74d9db08043b42ab758",
                 ),
             contextSize = QWEN_STARTER_CONTEXT,
             ramBytes = QWEN_STARTER_RAM,
