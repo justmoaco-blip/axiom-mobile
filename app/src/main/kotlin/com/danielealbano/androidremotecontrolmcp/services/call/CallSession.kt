@@ -3,6 +3,7 @@ package com.danielealbano.androidremotecontrolmcp.services.call
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
+import com.danielealbano.androidremotecontrolmcp.services.call.VoiceCallService
 import com.danielealbano.androidremotecontrolmcp.data.repository.AssistSettingsRepository
 import com.danielealbano.androidremotecontrolmcp.services.chat.Attachment
 import com.danielealbano.androidremotecontrolmcp.services.chat.ChatApiResult
@@ -103,6 +104,8 @@ class CallSession(
     }
 
     private suspend fun connect() {
+        // Keep microphone access and screen-context capture alive when the user switches apps.
+        VoiceCallService.start(context)
         if (!tts.isReady()) {
             _ui.update { it.copy(downloading = 0f) }
             tts.download { p -> _ui.update { it.copy(downloading = p) } }.getOrThrow()
@@ -149,6 +152,7 @@ class CallSession(
 
     /** Lets go of the recogniser, the voice and the audio route, whichever of them were opened. */
     private fun release() {
+        VoiceCallService.stop(context)
         stt?.stop()
         if (::speaker.isInitialized) speaker.stop()
         micJob?.cancel()
