@@ -100,6 +100,8 @@ class SkillsViewModel
 
         fun run(name: String) = coordinator.start(name)
 
+        fun stop() = coordinator.cancelCurrent()
+
         /** Applies [change] to the draft being edited; no-op when there is none. */
         internal fun updateDraft(change: (Skill) -> Skill) {
             draft.value?.let { recorder.setDraft(change(it)) }
