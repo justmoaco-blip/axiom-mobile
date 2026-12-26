@@ -166,6 +166,14 @@ jobs:
           unzip -l "$APK" | grep -F 'assets/models/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf' | grep -q '397813696'
           echo "Verified: Qwen GGUF model weights are packaged in the APK."
 
+      - name: Verify bundled offline voice pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/foss/debug/app-foss-debug.apk"
+          unzip -l "$APK" | grep -F 'assets/tts/vits-piper-en_US-john-medium-int8.tar.bz2' >/dev/null
+          echo "Verified: adult male English Piper voice pack is packaged in the APK."
+
       - name: Verify bundled ARM64 runtime
         run: |
           set -euo pipefail
