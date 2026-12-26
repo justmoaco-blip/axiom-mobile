@@ -238,10 +238,10 @@ private fun RelativeTime(millis: Long) {
     val diff = now - millis
     val text =
         when {
-            diff < ONE_MINUTE_MILLIS -> "现在"
-            diff < ONE_HOUR_MILLIS -> "${diff / ONE_MINUTE_MILLIS}分钟前"
-            diff < ONE_DAY_MILLIS -> "${diff / ONE_HOUR_MILLIS}小时前"
-            else -> "${diff / ONE_DAY_MILLIS}天前"
+            diff < ONE_MINUTE_MILLIS -> "Just now"
+            diff < ONE_HOUR_MILLIS -> "${diff / ONE_MINUTE_MILLIS} min ago"
+            diff < ONE_DAY_MILLIS -> "${diff / ONE_HOUR_MILLIS} hr ago"
+            else -> "${diff / ONE_DAY_MILLIS} days ago"
         }
     Text(
         text = text,
