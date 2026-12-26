@@ -59,7 +59,12 @@ class TtsEngine
                 val archive = File(base, ARCHIVE_NAME)
                 if (!archive.isFile || archive.length() != ARCHIVE_BYTES || sha256(archive) != ARCHIVE_SHA256) {
                     archive.delete()
-                    fetch(ARCHIVE_URL, archive) { part -> onProgress(part * DOWNLOAD_PROGRESS) }
+                    // AXIOM ships its adult male English voice pack inside the APK.
+                    // Keep the network fallback for older installations only.
+                    val bundled = runCatching { context.assets.open(TTS_ASSET).use { input ->
+                        archive.outputStream().buffered().use { output -> input.copyTo(output, BUFFER) }
+                    } }.isSuccess
+                    if (!bundled) fetch(ARCHIVE_URL, archive) { part -> onProgress(part * DOWNLOAD_PROGRESS) }
                 }
                 check(archive.length() == ARCHIVE_BYTES && sha256(archive) == ARCHIVE_SHA256) {
                     "The downloaded English voice pack failed its SHA-256 check"
@@ -237,6 +242,7 @@ class TtsEngine
             private const val BUFFER = 64 * 1024
             private val OK_RANGE = 200..299
             private const val ARCHIVE_NAME = "vits-piper-en_US-john-medium-int8.tar.bz2"
+            private const val TTS_ASSET = "tts/vits-piper-en_US-john-medium-int8.tar.bz2"
             private const val ARCHIVE_BYTES = 20_800_096L
             private const val ARCHIVE_SHA256 = "2ea2f6cf88bba033be71c941d00cd4d2af35d23655b5d68b7fe8239d519f17b4"
             private const val ARCHIVE_URL =
