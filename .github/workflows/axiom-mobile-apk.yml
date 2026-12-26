@@ -86,6 +86,18 @@ jobs:
       - name: Download pinned speech runtime
         run: python3 scripts/fetch_sherpa_onnx.py
 
+      - name: Download and verify bundled adult male English voice
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p app/src/main/assets/tts
+          VOICE="app/src/main/assets/tts/vits-piper-en_US-john-medium-int8.tar.bz2"
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-john-medium-int8.tar.bz2" \
+            --output "$VOICE"
+          echo "2ea2f6cf88bba033be71c941d00cd4d2af35d23655b5d68b7fe8239d519f17b4  $VOICE" | sha256sum --check
+          test "$(stat -c%s "$VOICE")" -eq 20800096
+
       - name: Download and verify bundled Qwen starter model
         shell: bash
         run: |
