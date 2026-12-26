@@ -35,6 +35,27 @@ class AgentProtocolTest {
     }
 
     @Test
+    fun `plans reject empty, oversized and blank steps`() {
+        assertTrue(PlanValidator.validate(emptyList()) is PlanValidation.Invalid)
+        assertTrue(PlanValidator.validate(listOf(" ")) is PlanValidation.Invalid)
+        assertTrue(PlanValidator.validate(listOf("x".repeat(181))) is PlanValidation.Invalid)
+        assertTrue(PlanValidator.validate(List(TaskBoard.MAX_STEPS + 1) { "Step $it" }) is PlanValidation.Invalid)
+        assertEquals(PlanValidation.Valid(listOf("Open app", "Find contact")), PlanValidator.validate(listOf(" Open app ", "Find contact")))
+    }
+
+    @Test
+    fun `a planned task cannot report success before its final step`() {
+        val board = TaskBoard()
+        assertTrue(board.completionIssue(requirePlan = true) != null)
+        board.adopt(listOf("Open app", "Find contact"))
+        assertTrue(board.completionIssue(requirePlan = true) != null)
+        assertTrue(board.moveTo(1))
+        assertTrue(board.completionIssue(requirePlan = true) != null)
+        assertTrue(board.moveTo(2, "App opened"))
+        assertEquals(null, board.completionIssue(requirePlan = true))
+    }
+
+    @Test
     fun `the board shows what is done, what is in hand and what is left, and stops taking notes when full`() {
         val board = TaskBoard()
         assertEquals("", board.render())
