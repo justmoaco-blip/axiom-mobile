@@ -12,8 +12,8 @@ object ScreenBlockers {
         listOf("滑块验证", "向右滑动", "拖动滑块", "完成拼图", "安全验证", "人机验证", "请完成验证", "请依次点击", "最短线连接")
     private val LOGIN = listOf("欢迎登录", "获取短信验证码")
 
-    const val CAPTCHA_REASON = "App 弹出了人机验证，需要你自己完成，完成后再说一遍"
-    const val LOGIN_REASON = "App 要求登录，需要你自己登录，登录后再说一遍"
+    const val CAPTCHA_REASON = "The app displayed a CAPTCHA. Complete it yourself, then repeat your request."
+    const val LOGIN_REASON = "The app requires you to sign in. Sign in yourself, then repeat your request."
 
     /** [reason] for a screen given as its words alone (the in-app agent reads the screen as text). */
     fun reasonInText(text: String): String? {
