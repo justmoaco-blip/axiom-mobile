@@ -14,6 +14,7 @@ on:
       - "settings.gradle.kts"
       - "gradle.properties"
       - "Makefile"
+      - "CHANGELOG.md"
       - ".github/workflows/axiom-mobile-apk.yml"
 
 permissions:
@@ -24,8 +25,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-foss-debug:
-    name: Build installable FOSS debug APK
+  build-foss-release:
+    name: Build signed installable FOSS release APK
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
@@ -68,7 +69,7 @@ jobs:
           printf '%s' "$AXIOM_KEYSTORE_BASE64" | base64 --decode > app/axiom-release.jks
           test -s app/axiom-release.jks
           cat > keystore.properties <<EOF
-          storeFile=app/axiom-release.jks
+          storeFile=axiom-release.jks
           storePassword=$AXIOM_KEYSTORE_PASSWORD
           keyAlias=$AXIOM_KEY_ALIAS
           keyPassword=$AXIOM_KEYSTORE_PASSWORD
@@ -212,7 +213,7 @@ jobs:
       - name: Upload AXIOM MOBILE APK
         uses: actions/upload-artifact@v7
         with:
-          name: axiom-mobile-foss-debug
+          name: axiom-mobile-foss-release
           path: |
             app/build/outputs/apk/foss/release/app-foss-release.apk
             app/build/outputs/apk/foss/release/app-foss-release.apk.sha256
