@@ -17,7 +17,7 @@ on:
       - ".github/workflows/axiom-mobile-apk.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: axiom-mobile-apk-${{ github.ref }}
@@ -189,3 +189,18 @@ jobs:
             app/build/outputs/apk/foss/debug/app-foss-debug.apk
             app/build/outputs/apk/foss/debug/app-foss-debug.apk.sha256
           retention-days: 30
+
+      - name: Publish direct APK download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/foss/debug/app-foss-debug.apk"
+          TAG="axiom-build-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" "$APK" \
+            --target "$GITHUB_SHA" \
+            --title "AXIOM Mobile build #${GITHUB_RUN_NUMBER}" \
+            --notes "Installable AXIOM FOSS debug APK. Bundled offline Qwen model and Piper adult male English voice." \
+            --prerelease
+
