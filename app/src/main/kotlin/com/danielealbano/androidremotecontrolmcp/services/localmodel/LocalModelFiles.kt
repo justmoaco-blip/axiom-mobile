@@ -65,7 +65,8 @@ class LocalModelFiles
         suspend fun installBundledStarter(): Result<LocalModelSpec> = runCatching {
             val spec = store.add(LocalModelCatalog.QWEN_05B_STARTER)
             val target = File(dir(spec), spec.weights.name)
-            if (target.length() != spec.weights.bytes || !checksumMatches(target, spec.weights.sha256)) {
+            val verified = File(target.path + ".verified")
+            if (!target.isFile || target.length() != spec.weights.bytes || !verified.isFile) {
                 val temp = File(target.path + ".bundled-part")
                 context.assets.open("models/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf").use { input ->
                     FileOutputStream(temp).use { output -> input.copyTo(output, BUFFER) }
@@ -73,6 +74,9 @@ class LocalModelFiles
                 check(temp.length() == spec.weights.bytes) { "Bundled Qwen model has an unexpected size." }
                 check(checksumMatches(temp, spec.weights.sha256)) { "Bundled Qwen model failed SHA-256 verification." }
                 check(temp.renameTo(target) || (target.delete() && temp.renameTo(target))) { "Could not install bundled Qwen model." }
+                verified.writeText(spec.weights.sha256)
+            } else {
+                check(checksumMatches(target, spec.weights.sha256)) { "Installed Qwen model failed SHA-256 verification." }
             }
             syncProvider()
             spec
