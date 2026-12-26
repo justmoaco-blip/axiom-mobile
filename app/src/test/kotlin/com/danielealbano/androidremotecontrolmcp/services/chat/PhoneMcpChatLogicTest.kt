@@ -113,7 +113,7 @@ class PhoneMcpChatLogicTest {
     @Test
     fun parseVoskError_returnsServerMessage() {
         assertEquals(
-            "手机上没有装「hi」语音模型",
+            "The hi speech model is not installed on the phone.",
             PhoneMcpChatLogic.parseVoskError("""{"status":9,"message":"手机上没有装「hi」语音模型","id":"x"}"""),
         )
         assertEquals(
