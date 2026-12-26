@@ -109,21 +109,14 @@ jobs:
           ls -lh "$APK"
           sha256sum "$APK" | tee app/build/outputs/apk/foss/debug/app-foss-debug.apk.sha256
 
-      - name: Verify language model weights are not bundled
+      - name: Verify AI model weights are not bundled
         run: |
           APK="app/build/outputs/apk/foss/debug/app-foss-debug.apk"
-          if unzip -l "$APK" | grep -E '\\.(gguf|onnx|tflite)        uses: actions/upload-artifact@v7
-        with:
-          name: axiom-mobile-foss-debug
-          path: |
-            app/build/outputs/apk/foss/debug/app-foss-debug.apk
-            app/build/outputs/apk/foss/debug/app-foss-debug.apk.sha256
-          retention-days: 30
-; then
+          if unzip -l "$APK" | grep -E '\.(gguf|onnx|tflite)([[:space:]]|$)'; then
             echo "Unexpected AI or speech model weights are bundled in the APK."
             exit 1
           fi
-          echo "Verified: model weights are not bundled in the APK."
+          echo "Verified: AI and speech model weights are not bundled in the APK."
 
       - name: Upload AXIOM MOBILE APK
         uses: actions/upload-artifact@v7
