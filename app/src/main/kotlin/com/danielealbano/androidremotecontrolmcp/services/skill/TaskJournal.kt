@@ -45,9 +45,9 @@ object TaskArchive {
         val tidy = route(steps)
         val problem =
             when {
-                blockers.isNotEmpty() -> "这次用了重放做不到的操作：${blockers.joinToString("；")}"
-                name.isBlank() -> "缺少任务名称"
-                tidy.count { it !is SkillStep.Launch } < MIN_STEPS -> "步骤太少，不值得存成技能"
+                blockers.isNotEmpty() -> "This task used actions that cannot be replayed: ${blockers.joinToString("; ")}"
+                name.isBlank() -> "Task name is missing"
+                tidy.count { it !is SkillStep.Launch } < MIN_STEPS -> "There are too few steps to save this as a skill"
                 else -> null
             }
         if (problem != null) return Result.failure(IllegalArgumentException(problem))
@@ -55,7 +55,7 @@ object TaskArchive {
         var skill =
             Skill(
                 name = title,
-                description = "自动归档：$title",
+                description = "Automatically archived: $title",
                 steps = tidy,
                 source = SkillSource.AGENT,
                 thenRead = thenRead,
@@ -113,7 +113,7 @@ object TaskArchive {
     /** Words of buttons that only put off or close what popped up. Not 取消 or 关闭: those can be the point of a step. */
     private val DISMISSALS =
         listOf(
-            "暂不", "以后再说", "下次再说", "稍后", "跳过", "知道了", "不再提示", "残忍拒绝",
+            "not now", "maybe later", "ask me later", "later", "skip", "got it", "don’t remind me", "no thanks",
             "not now", "later", "skip", "no thanks", "got it",
         )
 
@@ -249,14 +249,14 @@ class TaskJournal
                     blockers.clear()
                     snapshot
                 }
-            if (!success) return ArchiveOutcome(null, "任务没有成功，这次的步骤没有存")
+            if (!success) return ArchiveOutcome(null, "The task did not succeed, so its steps were not saved.")
             val skillName = name?.trim()?.takeIf { it.isNotEmpty() } ?: taskGoal
             val kept = done.take(cut.keep ?: done.size).filterIndexed { index, _ -> (index + 1) !in cut.drop }
             return TaskArchive
                 .build(skillName.orEmpty(), kept, blocked, params, cut.thenRead)
                 .fold(
                     onSuccess = { save(it) },
-                    onFailure = { ArchiveOutcome(null, "没有存成技能：${it.message}") },
+                    onFailure = { ArchiveOutcome(null, "Could not save as a skill: ${it.message}") },
                 )
         }
 
@@ -264,7 +264,7 @@ class TaskJournal
             repository
                 .save(built, replace = true)
                 .fold(
-                    onSuccess = { ArchiveOutcome(it, "已存成技能「${it.name}」（${it.steps.size} 步），下次同样的请求直接重放") },
-                    onFailure = { ArchiveOutcome(null, "没有存成技能：${it.message}") },
+                    onSuccess = { ArchiveOutcome(it, "Saved as skill “${it.name}” (${it.steps.size} steps). The same request can be replayed next time.") },
+                    onFailure = { ArchiveOutcome(null, "Could not save as a skill: ${it.message}") },
                 )
     }
