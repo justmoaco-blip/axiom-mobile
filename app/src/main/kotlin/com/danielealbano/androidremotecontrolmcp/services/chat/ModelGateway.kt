@@ -410,9 +410,12 @@ class ModelGateway
             // The legacy on-device choice uses the Magisk helper on port 8765. On ordinary
             // unrooted phones that service is deliberately never started; fail with setup
             // guidance instead of attempting a dead loopback connection.
+            // The starter model is bundled in AXIOM. A legacy on-device choice must
+            // use the embedded llama.cpp server, not the old rooted helper on port 8765.
+            // wake() installs and verifies the bundled Qwen model on first use, then starts it.
             val notReady =
-                if (choice.onDevice && !RootHelper.present()) {
-                    "No AI model is connected. Add an AI provider, or download and select an on-device model in Settings."
+                if (choice.onDevice) {
+                    local.wake(model ?: LocalModelCatalog.QWEN_05B_STARTER.id)
                 } else {
                     model?.let { local.wake(it) }
                 }
