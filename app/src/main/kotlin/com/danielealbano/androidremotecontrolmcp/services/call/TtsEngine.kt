@@ -64,7 +64,10 @@ class TtsEngine
                     val bundled = runCatching { context.assets.open(TTS_ASSET).use { input ->
                         archive.outputStream().buffered().use { output -> input.copyTo(output, BUFFER) }
                     } }.isSuccess
-                    if (!bundled) fetch(ARCHIVE_URL, archive) { part -> onProgress(part * DOWNLOAD_PROGRESS) }
+                    if (!bundled) {
+                        archive.delete()
+                        fetch(ARCHIVE_URL, archive) { part -> onProgress(part * DOWNLOAD_PROGRESS) }
+                    }
                 }
                 check(archive.length() == ARCHIVE_BYTES && sha256(archive) == ARCHIVE_SHA256) {
                     "The downloaded English voice pack failed its SHA-256 check"
