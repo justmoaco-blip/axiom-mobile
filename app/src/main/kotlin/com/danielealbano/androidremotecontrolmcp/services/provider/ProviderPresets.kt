@@ -44,7 +44,7 @@ object ProviderPresets {
             ),
             ProviderPreset(
                 "qwen",
-                "通义千问",
+                "Qwen",
                 OPENAI,
                 "https://dashscope.aliyuncs.com/compatible-mode/v1",
                 listOf("通义千问", "千问", "qwen", "dashscope", "阿里百炼", "百炼"),
