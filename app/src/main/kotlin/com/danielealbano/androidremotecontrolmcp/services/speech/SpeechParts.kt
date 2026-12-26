@@ -27,15 +27,15 @@ object LocalPorts {
  * @param voskUp the server already listens.
  * @param helperGone an earlier attempt to start it on this phone came to nothing.
  * @param inAppReady the recogniser inside the app is installed.
- * @param chinese the language to recognise is one the in-app recogniser knows.
+ * @param languageSupported the selected language is supported by the in-app recogniser.
  */
 data class SttRoute(
     val voskUp: Boolean,
     val helperGone: Boolean,
     val inAppReady: Boolean,
-    val chinese: Boolean,
+    val languageSupported: Boolean,
 ) {
-    fun shouldStartHelper(): Boolean = !voskUp && !helperGone && !(inAppReady && chinese)
+    fun shouldStartHelper(): Boolean = !voskUp && !helperGone && !(inAppReady && languageSupported)
 }
 
 /** 16-bit microphone samples as the recogniser and the level meter want them. Pure. */
@@ -128,11 +128,11 @@ object ModelDownloads {
             conn.connectTimeout = CONNECT_MS
             conn.readTimeout = READ_MS
             conn.instanceFollowRedirects = true
-            check(conn.responseCode in HTTP_OK..HTTP_OK_LAST) { "下载失败 HTTP ${conn.responseCode}" }
+            check(conn.responseCode in HTTP_OK..HTTP_OK_LAST) { "Download failed HTTP ${conn.responseCode}" }
             val total = conn.contentLengthLong.coerceAtLeast(0)
             val part = File(into.path + ".part")
             conn.inputStream.use { input -> copy(input, part, total, onPart) }
-            check(part.renameTo(into)) { "无法写入 ${into.name}" }
+            check(part.renameTo(into)) { "Unable to write ${into.name}" }
         } finally {
             conn.disconnect()
         }

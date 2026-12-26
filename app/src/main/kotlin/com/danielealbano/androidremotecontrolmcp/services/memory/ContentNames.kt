@@ -25,5 +25,5 @@ object ContentNames {
     fun open(
         context: Context,
         uri: Uri,
-    ): InputStream = requireNotNull(context.contentResolver.openInputStream(uri)) { "无法打开文件" }
+    ): InputStream = requireNotNull(context.contentResolver.openInputStream(uri)) { "Unable to open file" }
 }

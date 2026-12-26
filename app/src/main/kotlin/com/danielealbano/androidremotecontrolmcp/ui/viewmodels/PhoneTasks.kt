@@ -20,9 +20,9 @@ class StartedTask(
 
 /** Turning "do this on the phone" into the assistant's message for it. */
 object PhoneTasks {
-    const val BUSY = "手机上还有一个操作没做完。等它结束，或者先点「停止」。"
-    const val NO_HELPER_HINT = "给这个联系人选一个服务商模型（联系人页 → 对话模型）后，就能直接操作手机，不需要 root。"
-    const val NO_MODEL = "这个联系人还没选对话模型，手机操作需要一个模型来想每一步。$NO_HELPER_HINT"
+    const val BUSY = "A phone task is already running. Wait for it to finish or tap “Stop”."
+    const val NO_HELPER_HINT = "Select a provider model for this contact (Contact page → Chat model) to control the phone directly. Root access is not required."
+    const val NO_MODEL = "This contact has no chat model selected. Phone control needs a model to plan each step. $NO_HELPER_HINT"
 
     /** The in-app agent took the task ([taskId]) or is busy with another one (null). */
     fun inApp(taskId: String?): StartedTask =
@@ -49,7 +49,7 @@ object PhoneTasks {
         }
 
     /** What the model should later read in place of a finished task's placeholder message. */
-    fun record(run: AgentRun): String = "（手机操作「${run.goal}」：${run.result}）"
+    fun record(run: AgentRun): String = "(Phone task “${run.goal}”: ${run.result})"
 }
 
 /**

@@ -120,7 +120,7 @@ class CharacterViewModel
                 val result = repository.import(item.source.bytes)
                 result.onSuccess { card ->
                     repository.setActive(card.id)
-                    _notice.value = "已导入角色：${card.name}"
+                    _notice.value = "Character imported: ${card.name}"
                     _import.update { state ->
                         state.copy(
                             importing = null,
@@ -139,7 +139,7 @@ class CharacterViewModel
                     }
                 }
                 result.onFailure { e ->
-                    _notice.value = e.message ?: "导入失败"
+                    _notice.value = e.message ?: "Import failed"
                     _import.update { it.copy(importing = null) }
                 }
             }

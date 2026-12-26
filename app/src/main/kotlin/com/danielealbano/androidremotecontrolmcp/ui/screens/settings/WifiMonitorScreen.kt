@@ -44,10 +44,10 @@ fun WifiMonitorScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("WiFi 监控") },
+                title = { Text("Wi-Fi monitoring") },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
                     }
                 },
             )
@@ -59,7 +59,7 @@ fun WifiMonitorScreen(
                     headlineContent = { Text(ssid) },
                     trailingContent = {
                         IconButton(onClick = { viewModel.removeWifiSsid(ssid) }) {
-                            Icon(Icons.Default.Delete, contentDescription = "移除")
+                            Icon(Icons.Default.Delete, contentDescription = "Remove")
                         }
                     },
                 )
@@ -72,7 +72,7 @@ fun WifiMonitorScreen(
                     OutlinedTextField(
                         value = newSsid,
                         onValueChange = { newSsid = it },
-                        label = { Text("WiFi 名称（SSID）") },
+                        label = { Text("Wi-Fi name (SSID)") },
                         modifier = Modifier.weight(1f),
                         singleLine = true,
                     )
@@ -84,14 +84,14 @@ fun WifiMonitorScreen(
                             }
                         },
                     ) {
-                        Icon(Icons.Default.Add, "添加")
+                        Icon(Icons.Default.Add, "Add")
                     }
                 }
             }
             item {
                 ListItem(
-                    headlineContent = { Text("发现时推送") },
-                    supportingContent = { Text("靠扫描发现，可能有延迟") },
+                    headlineContent = { Text("Notify when detected") },
+                    supportingContent = { Text("Detected by scanning; notifications may be delayed") },
                     trailingContent = {
                         Switch(
                             checked = config.wifi.notifyOnDiscovered,
@@ -102,8 +102,8 @@ fun WifiMonitorScreen(
             }
             item {
                 ListItem(
-                    headlineContent = { Text("消失时推送") },
-                    supportingContent = { Text("靠扫描发现，可能有延迟") },
+                    headlineContent = { Text("Notify when no longer detected") },
+                    supportingContent = { Text("Detected by scanning; notifications may be delayed") },
                     trailingContent = {
                         Switch(
                             checked = config.wifi.notifyOnLost,
@@ -114,8 +114,8 @@ fun WifiMonitorScreen(
             }
             item {
                 ListItem(
-                    headlineContent = { Text("连上时推送") },
-                    supportingContent = { Text("实时") },
+                    headlineContent = { Text("Notify when connected") },
+                    supportingContent = { Text("Real time") },
                     trailingContent = {
                         Switch(
                             checked = config.wifi.notifyOnConnected,
@@ -126,8 +126,8 @@ fun WifiMonitorScreen(
             }
             item {
                 ListItem(
-                    headlineContent = { Text("断开时推送") },
-                    supportingContent = { Text("实时") },
+                    headlineContent = { Text("Notify when disconnected") },
+                    supportingContent = { Text("Real time") },
                     trailingContent = {
                         Switch(
                             checked = config.wifi.notifyOnDisconnected,
@@ -141,8 +141,8 @@ fun WifiMonitorScreen(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                 ) {
                     Text(
-                        "受安卓扫描频率限制，后台时「发现」和「消失」事件最多可能延迟 30 分钟；" +
-                            "「连上」和「断开」事件是实时的。",
+                        "Android limits scan frequency. In the background, detection and disappearance events may be delayed by up to 30 minutes;" +
+                            "connection and disconnection events are delivered in real time.",
                         modifier = Modifier.padding(16.dp),
                     )
                 }

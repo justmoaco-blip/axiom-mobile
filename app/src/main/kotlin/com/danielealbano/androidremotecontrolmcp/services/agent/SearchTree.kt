@@ -154,7 +154,7 @@ internal object SearchProgress {
     fun leftOpen(places: List<PlaceView>): String {
         val open = places.filterNot { it.settled }
         if (open.isEmpty()) return ""
-        return "\n\n（没看完的：" + open.joinToString("、") { it.name } + "）"
+        return "\n\n(Remaining unreviewed: " + open.joinToString("、") { it.name } + ")"
     }
 }
 
@@ -229,7 +229,7 @@ internal object TreeLines {
 
     private fun mark(place: PlaceView): String =
         listOfNotNull(
-            "在这里".takeIf { place.here },
+            "Here".takeIf { place.here },
             listMark(place),
             state(place),
         ).joinToString(" · ")
@@ -237,19 +237,19 @@ internal object TreeLines {
     private fun listMark(place: PlaceView): String? =
         when {
             !place.list -> null
-            place.end -> "列表已到底"
-            place.closed != null -> "列表"
-            else -> "列表没看完"
+            place.end -> "End of list"
+            place.closed != null -> "List"
+            else -> "List not fully reviewed"
         }
 
     private fun state(place: PlaceView): String? {
         val reason = place.closed?.take(REASON_SHOWN)
         return when {
-            reason != null -> (if (place.visited) "看完：" else "不看：") + reason
+            reason != null -> (if (place.visited) "Reviewed: " else "Skipped: ") + reason
             place.here -> null
-            place.visited -> "看过"
-            place.facts.isNotEmpty() -> "列表里读到"
-            place.wanted -> "待看"
+            place.visited -> "Reviewed"
+            place.facts.isNotEmpty() -> "Items read from the list"
+            place.wanted -> "To review"
             else -> null
         }
     }

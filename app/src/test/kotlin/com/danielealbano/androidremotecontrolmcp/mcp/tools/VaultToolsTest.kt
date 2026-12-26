@@ -137,7 +137,7 @@ class VaultToolsTest {
             coVerify { executor.setTextOnNode("node_field", "13800138000", any()) }
             tools.fill(args("phone"))
             coVerify(exactly = 1) { approvals.request(any(), any(), any(), any(), any()) }
-            assertEquals("已填写", lastOutcome())
+            assertEquals("Filled", lastOutcome())
         }
 
     @Test
@@ -146,7 +146,7 @@ class VaultToolsTest {
             coEvery { approvals.request(any(), any(), any(), any(), any()) } returns VaultApprovalResult(false, false)
             assertThrows<McpToolException.ActionFailed> { tools.fill(args("phone")) }
             coVerify(exactly = 0) { executor.setTextOnNode(any(), any(), any()) }
-            assertEquals("用户未同意", lastOutcome())
+            assertEquals("User did not approve", lastOutcome())
         }
 
     @Test

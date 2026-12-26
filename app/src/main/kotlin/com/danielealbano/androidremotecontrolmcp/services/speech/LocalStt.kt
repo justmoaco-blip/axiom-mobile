@@ -16,15 +16,14 @@ import com.k2fsa.sherpa.onnx.OnlineStream
 import com.k2fsa.sherpa.onnx.OnlineTransducerModelConfig
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
+import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.max
 
 /**
- * The speech recogniser that lives inside the app: sherpa-onnx (already bundled for the call
- * voices) with a small streaming Chinese model, about 25 MB, downloaded once. It needs no root,
- * no network after the download and no recognition service from the phone's maker, which most
- * phones sold in China do not have.
+ * The speech recogniser that lives inside the app: sherpa-onnx with a compact streaming English model,
+ * about 44 MB, downloaded once. It needs no root and works without a network connection after download.
  */
 @Singleton
 class LocalSttModel
@@ -38,7 +37,7 @@ class LocalSttModel
         fun modelDir(): File? =
             listOfNotNull(context.getExternalFilesDir(null), context.filesDir)
                 .map { File(it, MODEL_SUBDIR) }
-                .firstOrNull { dir -> MODEL_FILES.all { (name, _) -> File(dir, name).length() > 0 } }
+                .firstOrNull { dir -> MODEL_FILES.all { (name, _, _) -> File(dir, name).length() > 0 } }
 
         fun installed(): Boolean = recognizer != null || modelDir() != null
 
@@ -49,14 +48,32 @@ class LocalSttModel
                 val root = context.getExternalFilesDir(null) ?: context.filesDir
                 val target = File(root, MODEL_SUBDIR).apply { mkdirs() }
                 val count = MODEL_FILES.size
-                MODEL_FILES.forEachIndexed { index, (name, remote) ->
+                MODEL_FILES.forEachIndexed { index, (name, remote, expectedSha) ->
                     val file = File(target, name)
-                    if (file.length() == 0L) {
+                    if (file.length() == 0L || sha256(file) != expectedSha) {
+                        file.delete()
                         ModelDownloads.fetch("$MIRROR/$remote", file) { part -> onProgress((index + part) / count) }
+                        if (sha256(file) != expectedSha) {
+                            file.delete()
+                            error("SHA-256 verification failed for $name")
+                        }
                     }
                 }
                 onProgress(1f)
             }
+
+        private fun sha256(file: File): String {
+            val digest = MessageDigest.getInstance("SHA-256")
+            file.inputStream().buffered().use { input ->
+                val buffer = ByteArray(HASH_BUFFER)
+                var count = input.read(buffer)
+                while (count >= 0) {
+                    digest.update(buffer, 0, count)
+                    count = input.read(buffer)
+                }
+            }
+            return digest.digest().joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
+        }
 
         /** The loaded recogniser (loading takes well under a second); shared by every listener. */
         @Synchronized
@@ -92,10 +109,11 @@ class LocalSttModel
 
         companion object {
             const val SAMPLE_RATE = 16_000
-            const val SIZE_MB = 25
-            const val NOT_INSTALLED = "语音识别还没装好：到 设置 → 对话与语音 下载「手机自带语音识别」（约 25MB，只需一次）"
+            const val SIZE_MB = 44
+            const val NOT_INSTALLED = "Speech recognition is not installed. Open Settings → Chat and voice and download English offline speech recognition (about 44 MB, one-time download)."
             private const val TAG = "MCP:LocalStt"
-            private const val MODEL_SUBDIR = "stt/zipformer-zh-14m"
+            private const val HASH_BUFFER = 64 * 1024
+            private const val MODEL_SUBDIR = "stt/zipformer-en-20m"
             private const val ENCODER = "encoder.onnx"
             private const val DECODER = "decoder.onnx"
             private const val JOINER = "joiner.onnx"
@@ -106,13 +124,13 @@ class LocalSttModel
             private const val SILENCE_AFTER_SPEECH_S = 1.2f
             private const val MAX_UTTERANCE_S = 20f
             private const val MIRROR =
-                "https://hf-mirror.com/csukuangfj/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23/resolve/main"
+                "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/resolve/main"
             private val MODEL_FILES =
                 listOf(
-                    ENCODER to "encoder-epoch-99-avg-1.int8.onnx",
-                    DECODER to "decoder-epoch-99-avg-1.int8.onnx",
-                    JOINER to "joiner-epoch-99-avg-1.int8.onnx",
-                    TOKENS to "tokens.txt",
+                    Triple(ENCODER, "encoder-epoch-99-avg-1.int8.onnx", "3810755ce7c3ab26b42a8bcf39d191308fa27fb0f53358823ba46141d03b7eb3"),
+                    Triple(DECODER, "decoder-epoch-99-avg-1.int8.onnx", "21e2a2acd961b3ac72f55be2f10f1a285e1b0b0ba010d7c0b6eab141411b163c"),
+                    Triple(JOINER, "joiner-epoch-99-avg-1.int8.onnx", "e085d73b593cf9b0707f370dbd656d58327d3fe36d80d849202ef81df02cb01e"),
+                    Triple(TOKENS, "tokens.txt", "49e3c2646595fd907228b3c6787069658f67b17377c60aeb8619c4551b2316fb"),
                 )
         }
     }
@@ -153,7 +171,7 @@ class LocalSpeechClient
                 recorder.startRecording()
                 val heard = capture(recorder, bufferSize, decoding, request)
                 if (request.isCancelled()) error(CANCELLED_MESSAGE)
-                return heard.ifEmpty { error("未检测到说话，请靠近麦再说") }
+                return heard.ifEmpty { error("No speech detected. Move closer to the microphone and try again.") }
             } finally {
                 runCatching { recorder.stop() }
                 recorder.release()
@@ -176,7 +194,7 @@ class LocalSpeechClient
                 val now = SystemClock.elapsedRealtime()
                 val n = recorder.read(pcm, 0, pcm.size)
                 // A microphone taken by another app answers at once with an error: do not spin on it.
-                if (n < 0) error("麦克风用不了：可能被别的应用占用了")
+                if (n < 0) error("The microphone is unavailable. Another app may be using it.")
                 val level = Pcm.level(pcm, n)
                 if (n > 0) {
                     request.onLevel(level)
@@ -207,7 +225,7 @@ class LocalSpeechClient
                         null
                     }
                 }
-            return opened ?: error("无法打开麦克风")
+            return opened ?: error("Unable to open the microphone")
         }
 
         companion object {

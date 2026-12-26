@@ -220,14 +220,14 @@ class GoalRunner
             const val MAX_HOURS = 48
             const val HOUR_MS = 3_600_000L
             const val JUDGE_TRIES = 2
-            const val NEEDS_BOTH = "目标和达成标准都要写"
-            const val OFFLINE = "电脑不在线，没发出去"
-            const val AGENT_BUSY = "代理正在干活，等它停下再设目标"
-            const val PAUSED = "这一轮中断了（额度、繁忙或程序退出），等它接着做"
-            const val PAUSED_BEFORE = "上一轮中断了"
-            const val STOPPED = "目标已经停了"
-            const val JUDGE_ERROR = "验收用的模型出错："
-            const val JUDGE_UNREADABLE = "验收用的模型没按要求回答"
+            const val NEEDS_BOTH = "Both the goal and its success criteria are required"
+            const val OFFLINE = "The computer is offline. The goal was not sent."
+            const val AGENT_BUSY = "The agent is busy. Wait for it to finish before setting a goal."
+            const val PAUSED = "This run was interrupted by a usage limit, model overload or process exit. It will resume when possible."
+            const val PAUSED_BEFORE = "The previous run was interrupted."
+            const val STOPPED = "The goal has been stopped."
+            const val JUDGE_ERROR = "The evaluation model returned an error:"
+            const val JUDGE_UNREADABLE = "The evaluation model did not return the required response."
         }
     }
 
@@ -243,7 +243,7 @@ private fun Result<*>.problem(): String = exceptionOrNull()?.message.orEmpty()
 /** An agent's earlier goal gives way to a new one. */
 private fun GoalRun.replacedBy(next: GoalRun): GoalRun =
     if (computerId == next.computerId && agentId == next.agentId && state.active) {
-        copy(state = GoalState.STOPPED, note = "换了新目标", updatedAt = next.startedAt)
+        copy(state = GoalState.STOPPED, note = "Replaced with a new goal", updatedAt = next.startedAt)
     } else {
         this
     }

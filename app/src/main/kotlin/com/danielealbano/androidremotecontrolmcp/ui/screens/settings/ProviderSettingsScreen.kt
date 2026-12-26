@@ -79,7 +79,7 @@ private class DialogActions(
     val onDismiss: () -> Unit,
 )
 
-/** 设置 → 服务商: models on the phone, then online services (name, wire format, address, key, models). */
+/** Settings → Providers: models on the phone, then online services (name, wire format, address, key, models). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProviderSettingsScreen(
@@ -135,7 +135,7 @@ private fun ProviderList(
     val providers = all.filterNot { LocalModels.isLocal(it) }
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
         localSection()
-        item(key = "remote-title") { SectionTitle("在线服务商") }
+        item(key = "remote-title") { SectionTitle("Online providers") }
         if (providers.isEmpty()) {
             item(key = "empty") {
                 Text(
@@ -191,7 +191,7 @@ private fun ProviderRow(
             headlineContent = { Text(provider.name, style = MaterialTheme.typography.titleMedium) },
             supportingContent = {
                 val kind = if (provider.kind == ProviderKind.OPENAI) "OpenAI" else "Anthropic"
-                Text("$kind · ${provider.baseUrl} · ${provider.models.size} 个模型")
+                Text("$kind · ${provider.baseUrl} · ${provider.models.size} models")
             },
             trailingContent = {
                 val label = stringResource(R.string.provider_delete, provider.name)

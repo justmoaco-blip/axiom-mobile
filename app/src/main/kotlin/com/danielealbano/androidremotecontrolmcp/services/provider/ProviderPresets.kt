@@ -6,7 +6,7 @@ import java.net.URI
 /**
  * A well-known model service: enough to set it up from a name and a key alone.
  *
- * @param aliases brand names that identify it on their own ("deepseek", "通义千问"), matched with
+ * @param aliases brand names that identify it on their own ("deepseek", "Qwen"), matched with
  *   spaces removed so a recogniser's "deep seek" still counts.
  * @param looseAliases words that name it only in context ("小米", "google"): they count only when
  *   the sentence is clearly about model services, so "添加小米的联系人" stays ordinary talk.
@@ -44,7 +44,7 @@ object ProviderPresets {
             ),
             ProviderPreset(
                 "qwen",
-                "通义千问",
+                "Qwen",
                 OPENAI,
                 "https://dashscope.aliyuncs.com/compatible-mode/v1",
                 listOf("通义千问", "千问", "qwen", "dashscope", "阿里百炼", "百炼"),
@@ -53,7 +53,7 @@ object ProviderPresets {
             ),
             ProviderPreset(
                 "zhipu",
-                "智谱 GLM",
+                "Zhipu GLM",
                 OPENAI,
                 "https://open.bigmodel.cn/api/paas/v4",
                 listOf("智谱", "bigmodel", "智谱清言"),
@@ -70,7 +70,7 @@ object ProviderPresets {
             ),
             ProviderPreset(
                 "doubao",
-                "豆包（火山方舟）",
+                "Doubao (Volcano Ark)",
                 OPENAI,
                 "https://ark.cn-beijing.volces.com/api/v3",
                 listOf("豆包", "火山方舟", "火山引擎", "doubao", "volcengine"),
@@ -78,16 +78,16 @@ object ProviderPresets {
             ),
             ProviderPreset(
                 "siliconflow",
-                "硅基流动",
+                "SiliconFlow",
                 OPENAI,
                 "https://api.siliconflow.cn/v1",
                 listOf("硅基流动", "siliconflow"),
                 listOf("硅基"),
             ),
-            ProviderPreset("mimo", "小米 MiMo", OPENAI, "https://api.xiaomimimo.com/v1", listOf("mimo"), listOf("小米")),
+            ProviderPreset("mimo", "Xiaomi MiMo", OPENAI, "https://api.xiaomimimo.com/v1", listOf("mimo"), listOf("小米")),
             ProviderPreset(
                 "hunyuan",
-                "腾讯混元",
+                "Tencent Hunyuan",
                 OPENAI,
                 "https://api.hunyuan.cloud.tencent.com/v1",
                 listOf("混元", "hunyuan"),
@@ -96,14 +96,14 @@ object ProviderPresets {
             ProviderPreset("minimax", "MiniMax", OPENAI, "https://api.minimaxi.com/v1", listOf("minimax"), listOf("海螺")),
             ProviderPreset(
                 "qianfan",
-                "百度千帆",
+                "Baidu Qianfan",
                 OPENAI,
                 "https://qianfan.baidubce.com/v2",
                 listOf("千帆", "文心一言", "文心", "ernie", "qianfan"),
                 listOf("百度"),
             ),
-            ProviderPreset("stepfun", "阶跃星辰", OPENAI, "https://api.stepfun.com/v1", listOf("阶跃星辰", "阶跃", "stepfun")),
-            ProviderPreset("baichuan", "百川", OPENAI, "https://api.baichuan-ai.com/v1", listOf("百川", "baichuan")),
+            ProviderPreset("stepfun", "StepFun", OPENAI, "https://api.stepfun.com/v1", listOf("阶跃星辰", "阶跃", "stepfun")),
+            ProviderPreset("baichuan", "Baichuan", OPENAI, "https://api.baichuan-ai.com/v1", listOf("百川", "baichuan")),
             ProviderPreset(
                 "openai",
                 "OpenAI",

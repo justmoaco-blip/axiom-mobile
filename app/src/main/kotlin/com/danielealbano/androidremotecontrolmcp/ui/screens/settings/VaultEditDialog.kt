@@ -45,10 +45,10 @@ internal fun VaultEditDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (form.isNew) "添加" else "编辑「${form.label}」") },
+        title = { Text(if (form.isNew) "Add" else "Edit “${form.label}”") },
         text = { EditFields(form, onChange) },
-        confirmButton = { TextButton(onClick = onSave) { Text("保存") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        confirmButton = { TextButton(onClick = onSave) { Text("Save") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
         // A dialog is its own window: the activity's FLAG_SECURE does not cover it.
         properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn),
     )
@@ -67,13 +67,13 @@ private fun EditFields(
         OutlinedTextField(
             value = form.label,
             onValueChange = { v -> onChange { it.copy(label = v) } },
-            label = { Text("名称（助手看得到）") },
+            label = { Text("Name (visible to AXIOM)") },
             singleLine = true,
         )
         OutlinedTextField(
             value = form.id,
             onValueChange = { v -> onChange { it.copy(id = v.lowercase()) } },
-            label = { Text("槽位名（英文，助手用它指代）") },
+            label = { Text("Entry ID (English; AXIOM uses it to refer to this entry)") },
             singleLine = true,
             enabled = form.isNew,
         )
@@ -91,7 +91,7 @@ private fun EditFields(
         OutlinedTextField(
             value = form.allowedPackages,
             onValueChange = { v -> onChange { it.copy(allowedPackages = v) } },
-            label = { Text("只允许填入这些应用（包名，可留空）") },
+            label = { Text("Only allow filling in these apps (package names; optional)") },
             placeholder = { Text("com.taobao.taobao") },
         )
         form.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -107,13 +107,13 @@ private fun SecretField(
     OutlinedTextField(
         value = form.value,
         onValueChange = { v -> onChange { it.copy(value = v) } },
-        label = { Text(if (form.isNew) "内容（助手看不到）" else "新内容（留空则保持不变）") },
+        label = { Text(if (form.isNew) "Value (hidden from AXIOM)" else "New value (leave blank to keep the current value)") },
         visualTransformation = if (reveal) VisualTransformation.None else PasswordVisualTransformation(),
         trailingIcon = {
             IconButton(onClick = { reveal = !reveal }) {
                 Icon(
                     if (reveal) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                    contentDescription = if (reveal) "隐藏内容" else "显示内容",
+                    contentDescription = if (reveal) "Hide value" else "Show value",
                 )
             }
         },
@@ -128,8 +128,8 @@ private fun SensitiveRow(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("敏感", style = MaterialTheme.typography.bodyLarge)
-            Text("每次填写都要在手机上确认", style = MaterialTheme.typography.bodySmall)
+            Text("Sensitive", style = MaterialTheme.typography.bodyLarge)
+            Text("Every fill requires confirmation on your phone", style = MaterialTheme.typography.bodySmall)
         }
         Switch(
             checked = form.sensitive || form.category == VaultCategory.CREDENTIAL,

@@ -114,8 +114,8 @@ class ScreenPicker(
             panel.setStroke(service.dpPx(STROKE_DP), SELECTED_COLOR)
             background = panel
             elevation = service.dpPx(POPUP_GAP_DP).toFloat()
-            addView(button("确认") { confirm() })
-            addView(button("多选") { multi() })
+            addView(button("Confirm") { confirm() })
+            addView(button("Select multiple") { multi() })
         }
 
     private fun topBar() =
@@ -126,13 +126,13 @@ class ScreenPicker(
             setPadding(service.dpPx(PAD_DP), service.dpPx(TOP_INSET_DP), service.dpPx(PAD_DP), service.dpPx(PAD_DP))
             addView(
                 TextView(service).apply {
-                    text = "点选要识别的文字或图片；选一个会帮你点它，多选则作为核对项"
+                    text = "Select text or an image to identify. Selecting one target will tap it; selecting multiple targets uses them as verification checks."
                     setTextColor(Color.WHITE)
                     setTextSize(TypedValue.COMPLEX_UNIT_SP, HINT_SP)
                 },
                 LinearLayout.LayoutParams(0, WRAP, 1f),
             )
-            addView(button("✕ 取消") { callbacks.onCancel() })
+            addView(button("✕ Cancel") { callbacks.onCancel() })
         }
 
     private fun button(
@@ -159,7 +159,7 @@ class ScreenPicker(
         private val origin = IntArray(2)
 
         init {
-            contentDescription = "截图识别：点选文字或图片"
+            contentDescription = "Screen capture: select text or an image"
         }
 
         override fun onDraw(canvas: Canvas) {

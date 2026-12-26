@@ -283,7 +283,7 @@ class PaseoAgentAdmin(
         overrides: JsonObject? = null,
     ): Result<Unit> {
         if (handle == null) {
-            return Result.failure(IllegalStateException("这个代理没有可恢复的记录"))
+            return Result.failure(IllegalStateException("This agent has no resumable session."))
         }
         val args =
             buildJsonObject {

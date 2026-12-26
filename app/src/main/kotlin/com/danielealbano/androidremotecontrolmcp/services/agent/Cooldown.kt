@@ -25,7 +25,7 @@ internal class Cooldown(
         used++
         val name = tools.appName(app)
         val minutes = (wait / MINUTE_MS).coerceAtLeast(1)
-        events.step(AgentStep("「$name」弹出人机验证：先关掉它，冷却 $minutes 分钟后重开（第 $used/${waits.size} 次）"))
+        events.step(AgentStep("“$name” displayed a CAPTCHA. Close it, wait $minutes minutes, then reopen (attempt $used/${waits.size})."))
         tools.call(PRESS_HOME, JsonObject(emptyMap()))
         tools.call(CLOSE_APP, buildJsonObject { put(PACKAGE, app) })
         pause(wait)
@@ -38,7 +38,7 @@ internal class Cooldown(
                     put("fresh", true)
                 },
             )
-        events.step(AgentStep("重新打开「$name」", ok = !reopened.isError))
+        events.step(AgentStep("Reopen “$name”", ok = !reopened.isError))
         return !reopened.isError
     }
 
@@ -165,7 +165,7 @@ internal class Thrash {
         private const val WINDOW = 10
         private const val TOO_MANY = 6
         private val AROUND = setOf("open_app", "press_back", "press_home", "close_app")
-        const val STOP = "在几个页面之间来回打转，先停下来了，免得被应用当成机器人弹出人机验证"
+        const val STOP = "The task kept looping between a few screens, so it stopped to avoid triggering an anti-bot CAPTCHA."
         const val WARN =
             "You keep going back and forth between screens (opening the app, going back, going home) without " +
                 "getting further. Apps answer that with a captcha. Stop and think: read the screen once, change " +

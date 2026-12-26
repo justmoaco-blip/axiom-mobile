@@ -308,7 +308,7 @@ private fun WakeCaption(
         Text(
             text =
                 if (ui.phase == VoiceWakeLogic.Phase.Listening) {
-                    if (ui.aiRecording) "AI 录制：说出要手机做的事" else stringResource(R.string.voice_wake_prompt)
+                    if (ui.aiRecording) "AI recording: say what you want your phone to do" else stringResource(R.string.voice_wake_prompt)
                 } else {
                     VoiceWakeLogic.headline(ui.phase, ui.transcript, ui.error)
                 },

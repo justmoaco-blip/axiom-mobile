@@ -86,7 +86,7 @@ open class FileSkillRepository(
                 }
 
                 existing != null && (renamedOver || (!replace && !same)) -> {
-                    Result.failure(IllegalStateException("已经有叫「${existing.name}」的技能了"))
+                    Result.failure(IllegalStateException("A skill named “${existing.name}” already exists"))
                 }
 
                 else -> {

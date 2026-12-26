@@ -172,9 +172,9 @@ class RemoteChats
         }
 
         companion object {
-            const val UNBOUND = "这台电脑已经解绑了，这个联系人不能再用。"
-            const val OFFLINE = "连不上这台电脑。"
-            const val DROPPED = "和电脑的连接断了。它那边可能还在继续，连上后重新打开这个对话就能看到。"
+            const val UNBOUND = "This computer has been unpaired. This contact can no longer use it."
+            const val OFFLINE = "Could not connect to this computer."
+            const val DROPPED = "The connection to the computer was lost. It may still be working there. Reconnect and reopen this conversation to see the result."
             private const val CONNECT_WAIT_MS = 15_000L
         }
     }

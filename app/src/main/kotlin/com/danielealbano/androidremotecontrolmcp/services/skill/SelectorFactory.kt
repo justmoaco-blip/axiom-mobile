@@ -30,7 +30,7 @@ object SelectorFactory {
         nodeId: String,
         purpose: HitPurpose = HitPurpose.TAP,
     ): SelectorResult {
-        val found = locate(windows) { it.id == nodeId } ?: return SelectorResult.Unusable("控件 $nodeId 已不在屏幕上")
+        val found = locate(windows) { it.id == nodeId } ?: return SelectorResult.Unusable("Control $nodeId is no longer on screen")
         return build(windows, found, purpose)
     }
 
@@ -48,7 +48,7 @@ object SelectorFactory {
                 }
             }
         }
-        val hit = best ?: return SelectorResult.Unusable("点的位置 (${x.toInt()},${y.toInt()}) 没有控件")
+        val hit = best ?: return SelectorResult.Unusable("No control was found at (${x.toInt()},${y.toInt()})")
         return build(windows, hit, HitPurpose.TAP)
     }
 
@@ -89,7 +89,7 @@ object SelectorFactory {
         val labelled = labelledNode(at.node)?.takeIf { it === at.node || clickable }
         val label = labelled?.let { SelectorMatcher.labelOf(it) }?.takeIf { it.isNotBlank() }
         val id = at.node.resourceId?.takeIf { it.isNotBlank() }
-        if (label == null && id == null) return SelectorResult.Unusable("控件没有文字也没有资源 id，重放时认不出来")
+        if (label == null && id == null) return SelectorResult.Unusable("The control has no text or resource ID, so it cannot be identified during replay")
         val (text, match) = label?.let(::stableLabel) ?: (null to TextMatch.EXACT)
         val selector =
             NodeSelector(
@@ -103,7 +103,7 @@ object SelectorFactory {
         return if (picksSame(windows, selector, at, purpose)) {
             SelectorResult.Found(selector)
         } else {
-            SelectorResult.Unusable("屏幕上有好几个「${text ?: id}」，重放时分不清是哪一个")
+            SelectorResult.Unusable("Several controls on screen match “${text ?: id}”; replay cannot tell which one to use")
         }
     }
 

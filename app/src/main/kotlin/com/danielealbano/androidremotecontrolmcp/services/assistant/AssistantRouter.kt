@@ -95,7 +95,7 @@ object AssistantRouter {
 
     private const val PERSONAL_DIGITS = 4
 
-    private const val SECRET_REFUSED = "密码、验证码不要说出来，旁边的人会听到。这句话没有发给 AI。请在保险箱里手动输入。"
+    private const val SECRET_REFUSED = "Do not say passwords or verification codes aloud; someone nearby could hear them. This message was not sent to the AI. Enter the secret manually in the private vault."
 
     fun route(
         text: String,

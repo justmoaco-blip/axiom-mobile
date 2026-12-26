@@ -31,7 +31,7 @@ class AndroidSkillDevice
                 // on long lists, where scrolled-away rows stay mounted.
                 windowReader.readVisible()
             } catch (e: McpToolException.PermissionDenied) {
-                throw IllegalStateException("无障碍服务没有开启", e)
+                throw IllegalStateException("Accessibility service is not enabled", e)
             } catch (_: McpToolException.ActionFailed) {
                 // No window roots while an activity transition is running: read again shortly.
                 MultiWindowResult(emptyList())

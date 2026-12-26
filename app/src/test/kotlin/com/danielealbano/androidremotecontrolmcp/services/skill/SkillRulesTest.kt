@@ -67,7 +67,7 @@ class SkillRulesTest {
     @DisplayName("PaymentGuard")
     inner class Payment {
         @ParameterizedTest
-        @ValueSource(strings = ["提交订单", "去支付 ¥23", "立即 付款", "确认支付", "Pay now", "免密支付"])
+        @ValueSource(strings = ["提交订单", "去支付 ¥23", "立即 付款", "确认支付", "Pay now", "Place order", "Checkout", "Buy now", "Confirm order", "免密支付"])
         fun `blocks submit and payment controls`(label: String) {
             assertTrue(PaymentGuard.blocks(label))
         }
@@ -110,12 +110,12 @@ class SkillRulesTest {
                         ),
                 )
             val problems = SkillValidator.problems(bad)
-            assertTrue(problems.any { "名称" in it })
-            assertTrue(problems.any { "没有声明" in it })
-            assertTrue(problems.any { it.startsWith("第 1 步") })
-            assertTrue(problems.any { it.startsWith("第 2 步") })
-            assertTrue(problems.any { it.startsWith("第 3 步") })
-            assertTrue(SkillValidator.problems(skill("x").copy(steps = emptyList())).any { "至少" in it })
+            assertTrue(problems.any { "name" in it })
+            assertTrue(problems.any { "Undeclared parameters" in it })
+            assertTrue(problems.any { it.startsWith("Step 1") })
+            assertTrue(problems.any { it.startsWith("Step 2") })
+            assertTrue(problems.any { it.startsWith("Step 3") })
+            assertTrue(SkillValidator.problems(skill("x").copy(steps = emptyList())).any { "at least one step" in it })
         }
     }
 }

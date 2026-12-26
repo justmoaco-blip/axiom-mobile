@@ -107,7 +107,7 @@ class SttStream(
                 t: Throwable,
                 response: okhttp3.Response?,
             ) {
-                events.onError("识别连接断开：${t.message ?: "error"}")
+                events.onError("Speech recognition connection lost: ${t.message ?: "error"}")
             }
         }
 

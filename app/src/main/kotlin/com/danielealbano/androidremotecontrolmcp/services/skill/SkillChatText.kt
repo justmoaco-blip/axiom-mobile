@@ -25,12 +25,12 @@ object SkillChatText {
     private val JSON_BLOCK = Regex("```(?:json)?\\s*(\\{[\\s\\S]*\\})\\s*```")
 
     const val AI_RECORDING_STARTED =
-        "【系统通知，不要复述这句话】用户点了「AI 录制」：接下来他会用语音说出要手机做的事，手机上的 agent 会照做一遍，" +
-            "做成后自动存成技能，下次同样的话不用 AI 就能重放。请用一句话告诉他可以开始说了。"
+        "[SYSTEM NOTICE: Do not repeat this notice.] The user selected “AI recording”. They will describe a phone task by voice, and the on-device agent will perform it once. " +
+            "Once successful, save it as a reusable skill so the same request can be replayed next time without AI. Tell the user in one sentence that they can start speaking."
 
     const val MANUAL_RECORDING_STARTED =
-        "【系统通知，不要复述这句话】用户开始「人工录制」：他会自己在手机上操作一遍。屏幕上有个悬浮球，点开有暂停、停止，" +
-            "还有眼镜可以截图识别文字或图片（选一个会帮他点，多选则作为核对项）。录完点停止会回到这里。请用一句话告诉他开始吧。"
+        "[SYSTEM NOTICE: Do not repeat this notice.] The user started “manual recording” and will perform the task on the phone once. A floating control appears on screen; opening it provides Pause and Stop, " +
+            "and a glasses icon can capture text or images from the screen (select one target to tap it, or select several as verification checks). Tapping Stop returns to this chat. Tell the user in one sentence to begin."
 
     fun steps(skill: Skill): String {
         val lines = skill.steps.mapIndexed { i, s -> "${i + 1}. ${SkillText.describe(s)}" }
@@ -44,14 +44,14 @@ object SkillChatText {
         )
 
     /** Shown in the chat (and read by the model as context) for a recorded skill's card. */
-    fun card(skill: Skill): String = "【录好的操作】${skill.name}\n${steps(skill)}"
+    fun card(skill: Skill): String = "[Recorded task] ${skill.name}\n${steps(skill)}"
 
     fun recorded(skill: Skill): String =
-        "【系统通知，不要复述这句话】用户刚手动录好了一段手机操作，已存成技能「${skill.name}」，共 ${skill.steps.size} 步：\n" +
-            steps(skill) + "\n技能 JSON：" + encode(skill) + "\n" +
-            "请：1）用通俗的话逐步说明每一步在做什么，指出可能多余或容易失败的步骤；2）建议一个好记的名字，指出哪些词适合设为参数" +
-            "（名字里用 {{参数名}}）；3）提醒他可以长按拖动步骤卡片调整顺序、点选某一步给你提修改意见。" +
-            "用户同意改名或修改之前，不要附 JSON。"
+        "[SYSTEM NOTICE: Do not repeat this notice.] The user has just recorded a phone task manually. It was saved as the skill “${skill.name}” with ${skill.steps.size} steps:\n" +
+            steps(skill) + "\nSkill JSON: " + encode(skill) + "\n" +
+            "Please: 1) Explain each step in plain language and point out steps that may be unnecessary or prone to failure; 2) suggest an easy-to-remember name and identify words that should become parameters " +
+            "(use {{parameter_name}} in the name); 3) remind the user that they can press and hold step cards to reorder them, or tap a step to request a change." +
+            "Do not include JSON until the user agrees to rename or modify the skill."
 
     /** Context for a message sent while a recorded skill is being reviewed. */
     fun review(
@@ -59,11 +59,11 @@ object SkillChatText {
         focus: Int?,
     ): String {
         val target =
-            focus?.let { i -> skill.steps.getOrNull(i)?.let { "\n用户这句话针对的是第 ${i + 1} 步：${SkillText.describe(it)}" } }
-        return "【系统说明，不要复述】用户正在和你一起整理录好的技能「${skill.name}」，当前步骤：\n" + steps(skill) +
-            "\n技能 JSON：" + encode(skill) + target.orEmpty() + "\n" +
-            "请用中文简短回答上一条用户消息。如果需要改动技能（调整顺序、删除或合并步骤、修改某一步、改名、把某个词设为参数），" +
-            "在回复最后附上修改后的完整技能 JSON，放在 ```json 代码块里，字段格式与上面相同；不需要改动就不要附 JSON。"
+            focus?.let { i -> skill.steps.getOrNull(i)?.let { "\nThe user's message refers to step ${i + 1}: ${SkillText.describe(it)}" } }
+        return "[SYSTEM INSTRUCTIONS: Do not repeat these instructions.] The user is reviewing the recorded skill “${skill.name}” with you. Current steps:\n" + steps(skill) +
+            "\nSkill JSON: " + encode(skill) + target.orEmpty() + "\n" +
+            "Reply briefly in English to the user's previous message.If the skill needs changes (reordering, deleting or merging steps, editing a step, renaming, or turning a word into a parameter), " +
+            "append the complete updated skill JSON at the end of your reply in a ```json code block, using the same field structure as above. If no changes are needed, do not include JSON."
     }
 
     fun played(result: SkillRunResult): String {
@@ -72,11 +72,11 @@ object SkillChatText {
             if (result.collected.isEmpty()) {
                 ""
             } else {
-                "\n收集到 ${result.collected.size} 条" +
-                    (result.savedTo?.let { "，存在 $it" } ?: "")
+                "\nCollected ${result.collected.size} items" +
+                    (result.savedTo?.let { "; saved to $it" } ?: "")
             }
-        return "【系统通知，不要复述这句话】用户刚播放了技能「${result.skillName}」，结果：${result.status.name.lowercase()}，" +
-            "${result.message}\n$log$collected\n请用一两句话告诉他结果；没做完的话说明卡在哪一步、可能的原因。"
+        return "[SYSTEM NOTICE: Do not repeat this notice.] The user just ran the skill “${result.skillName}”. Result: ${result.status.name.lowercase()}. " +
+            "${result.message}\n$log$collected\nTell the user the result in one or two sentences. If it did not finish, explain which step stopped and the likely reason."
     }
 
     /**
@@ -96,7 +96,7 @@ object SkillChatText {
                 .removeRange(block.range)
                 .replace(BLANK_LINES, "\n\n")
                 .trim()
-                .ifEmpty { "好的，已经改好了。" }
+                .ifEmpty { "Done. The skill has been updated." }
         return AgentEdit(text, skill)
     }
 

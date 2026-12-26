@@ -2,15 +2,15 @@ package com.danielealbano.androidremotecontrolmcp.services.vault
 
 import java.util.Locale
 
-/** Recognizer language; [code] selects the on-device Vosk model (`?lang=` on the STT socket). */
+/** Speech recognition language; [code] selects the local or helper recognizer route. */
 enum class VoiceLanguage(
     val code: String,
     val displayName: String,
 ) {
-    ZH("zh", "中文"),
+    ZH("zh", "Chinese"),
     EN("en", "English"),
     EN_IN("en-in", "English (India)"),
-    HI("hi", "हिन्दी"),
+    HI("hi", "Hindi"),
     ;
 
     companion object {
@@ -20,7 +20,7 @@ enum class VoiceLanguage(
                 locale.language == "hi" -> HI
                 locale.language == "en" && locale.country == "IN" -> EN_IN
                 locale.language == "en" -> EN
-                else -> ZH
+                else -> EN
             }
     }
 }

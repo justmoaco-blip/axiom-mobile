@@ -5,6 +5,7 @@ import com.danielealbano.androidremotecontrolmcp.data.model.ModelChoice
 import com.danielealbano.androidremotecontrolmcp.data.model.ModelProvider
 import com.danielealbano.androidremotecontrolmcp.data.repository.AssistSettingsRepository
 import com.danielealbano.androidremotecontrolmcp.services.localmodel.LocalModelGate
+import com.danielealbano.androidremotecontrolmcp.services.localmodel.LocalModelCatalog
 import com.danielealbano.androidremotecontrolmcp.services.localmodel.LocalModels
 import com.danielealbano.androidremotecontrolmcp.services.provider.ProviderPresets
 import com.danielealbano.androidremotecontrolmcp.services.remote.RemoteChats
@@ -296,7 +297,7 @@ class ModelGateway
             onDelta: (String) -> Unit,
         ): ChatApiResult {
             val chosen = model.ifBlank { provider.models.firstOrNull().orEmpty() }
-            if (chosen.isBlank()) return ChatApiResult(ok = false, error = "服务商「${provider.name}」没有可用模型")
+            if (chosen.isBlank()) return ChatApiResult(ok = false, error = "Provider “${provider.name}” has no available models")
             val plain = ProviderRequests.body(provider.kind, chosen, messages.map { toApi(it) })
             val body = StreamingReplies.streamingBody(plain)
             val collected = StringBuilder()
@@ -407,7 +408,18 @@ class ModelGateway
             val provider = if (choice.onDevice) null else providers.firstOrNull { it.id == choice.providerId }
             val onPhone = provider?.takeIf { LocalModels.isLocal(it) }
             val model = onPhone?.let { choice.model.ifBlank { it.models.firstOrNull().orEmpty() } }
-            val notReady = model?.let { local.wake(it) }
+            // The legacy on-device choice uses the Magisk helper on port 8765. On ordinary
+            // unrooted phones that service is deliberately never started; fail with setup
+            // guidance instead of attempting a dead loopback connection.
+            // The starter model is bundled in AXIOM. A legacy on-device choice must
+            // use the embedded llama.cpp server, not the old rooted helper on port 8765.
+            // wake() installs and verifies the bundled Qwen model on first use, then starts it.
+            val notReady =
+                if (choice.onDevice) {
+                    local.wake(model ?: LocalModelCatalog.QWEN_05B_STARTER.id)
+                } else {
+                    model?.let { local.wake(it) }
+                }
             val spec = model?.takeIf { notReady == null }?.let { local.spec(it) }
             // The whole history is stored; what is sent is cut to the model's window, oldest turns first.
             val named = choice.model.ifBlank { provider?.models?.firstOrNull().orEmpty() }
@@ -428,7 +440,7 @@ class ModelGateway
             timeoutS: Int,
         ): ChatApiResult {
             val chosen = model.ifBlank { provider.models.firstOrNull().orEmpty() }
-            if (chosen.isBlank()) return ChatApiResult(ok = false, error = "服务商「${provider.name}」没有可用模型")
+            if (chosen.isBlank()) return ChatApiResult(ok = false, error = "Provider “${provider.name}” has no available models")
             val body = ProviderRequests.body(provider.kind, chosen, messages.map { toApi(it) })
             val sent =
                 runCatching {
@@ -470,7 +482,7 @@ class ModelGateway
             if (message.images.isEmpty()) {
                 message.text
             } else {
-                (listOf(message.text) + message.images.map { "[图片：${it.name}]" })
+                (listOf(message.text) + message.images.map { "[Image: ${it.name}]" })
                     .filter { it.isNotBlank() }
                     .joinToString("\n")
             }

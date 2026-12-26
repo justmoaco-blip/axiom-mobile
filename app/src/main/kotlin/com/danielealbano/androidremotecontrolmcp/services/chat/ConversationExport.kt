@@ -8,8 +8,8 @@ import javax.inject.Singleton
 
 /** A conversation as a Markdown document a person can read, keep or send on. Pure. */
 object ConversationExport {
-    private const val USER = "我"
-    private const val UNTITLED = "对话"
+    private const val USER = "Me"
+    private const val UNTITLED = "Conversation"
     private const val NAME_CHARS = 40
     private val UNSAFE = Regex("[\\\\/:*?\"<>|\\p{Cntrl}]")
 
@@ -19,7 +19,7 @@ object ConversationExport {
         contact: String,
         messages: List<ChatBubble>,
     ): String {
-        val head = "# ${title.ifBlank { UNTITLED }}\n\n与「$contact」的对话，共 ${messages.size} 条。"
+        val head = "# ${title.ifBlank { UNTITLED }}\n\nConversation with “$contact”, ${messages.size} messages."
         val said = messages.mapNotNull { message -> entry(message, contact) }
         return (listOf(head) + said).joinToString("\n\n") + "\n"
     }
@@ -36,9 +36,9 @@ object ConversationExport {
         contact: String,
     ): String? {
         val speaker = if (message.role == "user") USER else contact
-        val quoted = message.replyTo?.let { "> 回复 ${it.speaker}：${it.excerpt}" }
-        val from = message.forwardedFrom?.let { "（转发自 $it）" }
-        val attached = message.attachment?.let { if (it.isImage) "[图片：${it.name}]" else "[文件：${it.name}]" }
+        val quoted = message.replyTo?.let { "> Reply to ${it.speaker}: ${it.excerpt}" }
+        val from = message.forwardedFrom?.let { "(Forwarded from $it)" }
+        val attached = message.attachment?.let { if (it.isImage) "[Image: ${it.name}]" else "[File: ${it.name}]" }
         val body = listOfNotNull(quoted, from, attached, message.content.trim().takeIf { it.isNotEmpty() })
         return if (body.isEmpty()) null else "**$speaker**\n\n" + body.joinToString("\n\n")
     }

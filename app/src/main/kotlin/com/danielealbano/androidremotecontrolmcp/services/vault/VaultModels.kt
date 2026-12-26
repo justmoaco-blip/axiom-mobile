@@ -11,12 +11,12 @@ import kotlinx.serialization.Serializable
 enum class VaultCategory(
     val label: String,
 ) {
-    IDENTITY("身份"),
-    CONTACT("联系方式"),
-    ADDRESS("地址"),
-    CREDENTIAL("密码 / 令牌"),
-    PREFERENCE("偏好"),
-    OTHER("其他"),
+    IDENTITY("Identity"),
+    CONTACT("Contact"),
+    ADDRESS("Address"),
+    CREDENTIAL("Password / token"),
+    PREFERENCE("Preference"),
+    OTHER("Other"),
 }
 
 /**
@@ -78,12 +78,12 @@ object VaultValidation {
     /** Returns an error message, or null when [entry] is valid. */
     fun validate(entry: VaultEntry): String? =
         when {
-            !ID_REGEX.matches(entry.id) -> "槽位名只能用小写字母、数字、下划线，且以字母开头（最长 32）"
-            entry.label.isBlank() -> "名称不能为空"
-            entry.label.length > MAX_LABEL -> "名称最多 $MAX_LABEL 个字"
-            entry.value.isEmpty() -> "内容不能为空"
-            entry.value.length > MAX_VALUE -> "内容最多 $MAX_VALUE 个字符"
-            entry.allowedPackages.any { !PACKAGE_REGEX.matches(it) } -> "限定应用里有无效的包名"
+            !ID_REGEX.matches(entry.id) -> "Entry ID must start with a lowercase letter and contain only lowercase letters, numbers or underscores (max 32)."
+            entry.label.isBlank() -> "Name cannot be blank"
+            entry.label.length > MAX_LABEL -> "Name cannot exceed $MAX_LABEL characters"
+            entry.value.isEmpty() -> "Value cannot be blank"
+            entry.value.length > MAX_VALUE -> "Value cannot exceed $MAX_VALUE characters"
+            entry.allowedPackages.any { !PACKAGE_REGEX.matches(it) } -> "An allowed app has an invalid package name"
             else -> null
         }
 }

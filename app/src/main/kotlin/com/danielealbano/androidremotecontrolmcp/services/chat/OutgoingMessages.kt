@@ -22,8 +22,8 @@ object OutgoingMessages {
 
     fun toModelMessage(bubble: ChatBubble): ChatMessage {
         val parts = mutableListOf<String>()
-        bubble.replyTo?.let { parts += "> 回复 ${it.speaker}：${it.excerpt}" }
-        bubble.forwardedFrom?.let { parts += "（转发自 $it）" }
+        bubble.replyTo?.let { parts += "> Reply to ${it.speaker}: ${it.excerpt}" }
+        bubble.forwardedFrom?.let { parts += "(Forwarded from $it)" }
         val attachment = bubble.attachment
         val images = mutableListOf<File>()
         when {
@@ -33,11 +33,11 @@ object OutgoingMessages {
 
             attachment.isImage -> {
                 images += File(attachment.path)
-                attachment.text.takeIf { it.isNotBlank() }?.let { parts += "[图片文字]\n${it.take(MAX_ATTACHMENT_CHARS)}" }
+                attachment.text.takeIf { it.isNotBlank() }?.let { parts += "[Image text]\n${it.take(MAX_ATTACHMENT_CHARS)}" }
             }
 
             else -> {
-                parts += "[文件：${attachment.name}]\n${attachment.text.take(MAX_ATTACHMENT_CHARS)}".trimEnd()
+                parts += "[File: ${attachment.name}]\n${attachment.text.take(MAX_ATTACHMENT_CHARS)}".trimEnd()
             }
         }
         if (bubble.content.isNotBlank()) parts += bubble.content
@@ -50,8 +50,8 @@ object OutgoingMessages {
         val label =
             when {
                 attachment == null -> ""
-                attachment.isImage -> "[图片]"
-                else -> "[文件] ${attachment.name}"
+                attachment.isImage -> "[Image]"
+                else -> "[File] ${attachment.name}"
             }
         val text = MarkdownText.plain(bubble.content).trim().replace('\n', ' ')
         return listOf(label, text).filter { it.isNotBlank() }.joinToString(" ").let(::shorten)

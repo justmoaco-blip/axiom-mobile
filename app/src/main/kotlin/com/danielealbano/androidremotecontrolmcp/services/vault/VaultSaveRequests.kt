@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** A value waiting for the user's "对，保存". [error] is set when storing it failed. */
+/** A value waiting for the user's "Yes, save". [error] is set when storing it failed. */
 data class PendingVaultSave(
     val draft: VoiceDraft,
     val saving: Boolean = false,
@@ -62,7 +62,7 @@ class VaultSaveRequests
                     current.draft.label
                 },
                 onFailure = { e ->
-                    _pending.value = current.copy(saving = false, error = e.message ?: "保存失败")
+                    _pending.value = current.copy(saving = false, error = e.message ?: "Saving failed")
                     null
                 },
             )

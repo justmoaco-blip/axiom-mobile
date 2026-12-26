@@ -52,7 +52,7 @@ interface AssistSettingsRepository {
     suspend fun updateAssistantProfile(profile: AssistantProfile)
 
     companion object {
-        const val DEFAULT_ASSISTANT_NAME = "小助手"
+        const val DEFAULT_ASSISTANT_NAME = "AXIOM"
         const val MAX_ASSISTANT_NAME_LENGTH = 12
     }
 }

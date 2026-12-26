@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
-private const val REMEMBERED = "记下了，可以在 设置 → 记忆库 里查看和修改"
+private const val REMEMBERED = "Saved to memory. You can review and edit it in Settings → Memory."
 
 /** What the user can do to one message, or to the composer's pending reply / attachment. */
 sealed interface MessageAction {
@@ -208,7 +208,7 @@ class ChatActionHandler(
             val imported = if (action.image) store.importImage(action.uri) else store.importDocument(action.uri)
             imported.fold(
                 onSuccess = { attachment -> ui.update { it.copy(attaching = false, attachment = attachment) } },
-                onFailure = { e -> ui.update { it.copy(attaching = false, error = e.message ?: "无法读取文件") } },
+                onFailure = { e -> ui.update { it.copy(attaching = false, error = e.message ?: "Could not read file") } },
             )
         }
     }
@@ -235,5 +235,5 @@ class ChatActionHandler(
     private fun speakerOf(
         bubble: ChatBubble,
         assistantSide: String,
-    ): String = if (bubble.role == "user") "我" else assistantSide
+    ): String = if (bubble.role == "user") "Me" else assistantSide
 }

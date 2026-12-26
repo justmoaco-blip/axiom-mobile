@@ -124,6 +124,22 @@ class LocalModelTest {
             }
 
         @Test
+        fun `a model with a checksum is not installed when the downloaded bytes are corrupted`() =
+            runTest {
+                val f = newFiles()
+                val checked = tiny.copy(weights = tiny.weights.copy(sha256 = "00".repeat(32)))
+                f.opener = RangeOpener { _, _ -> 200 to ByteArrayInputStream(ByteArray(10) { 7 }) }
+
+                val result = f.download(checked)
+
+                assertTrue(result.isFailure)
+                val errorMessage = result.exceptionOrNull()?.message.orEmpty()
+                assertTrue(errorMessage.contains("SHA-256"))
+                assertTrue(File(f.dir(checked), "w.gguf.part").exists())
+                assertFalse(File(f.dir(checked), "w.gguf").exists())
+            }
+
+        @Test
         fun `a server that ignores the range sends everything again and the part is rewritten`() =
             runTest {
                 every { settings.providers } returns flowOf(emptyList())

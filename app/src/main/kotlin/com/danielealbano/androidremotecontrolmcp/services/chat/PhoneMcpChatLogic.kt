@@ -19,7 +19,7 @@ object PhoneMcpChatLogic {
     private val secretKeys =
         setOf("api_key", "apikey", "token", "password", "secret", "auth_token", "authorization")
 
-    private val COMPUTER_WORDS = listOf("电脑", "配对", "口令", "加密传输")
+    private val COMPUTER_WORDS = listOf("电脑", "配对", "口令", "加密传输", "computer", "pair", "password", "encrypted connection")
 
     fun formatChatError(raw: String): String {
         val t = raw.trim()
@@ -28,19 +28,19 @@ object PhoneMcpChatLogic {
         if (COMPUTER_WORDS.any { it in t }) return t
         return when {
             // A provider from 设置 → 服务商 answered with an HTTP error: show it as is, it is not provider.json.
-            t.startsWith("HTTP ") -> "服务商出错：${t.take(PROVIDER_ERROR_PREVIEW)}"
+            t.startsWith("HTTP ") -> "Provider error: ${t.take(PROVIDER_ERROR_PREVIEW)}"
             "503" in t || "10110" in t || "overload" in lower || "繁忙" in t || "engine busy" in lower ->
-                "模型服务繁忙，请稍后重试"
+                "The model service is busy. Try again later."
             "wake su timeout" in lower || ("wake" in lower && "timeout" in lower) ->
-                "启动机上操控超时：请检查 Magisk 是否授权本 App root，并确认 NetHunter chroot 可用"
+                "On-device control timed out. Check that Magisk granted this app root access and that the NetHunter chroot is available."
             "timeout" in lower || "超时" in t ->
-                "对话超时，请稍后重试"
+                "The chat request timed out. Try again later."
             "401" in t || "unauthorized" in lower || "api key" in lower || "未配置" in t ->
-                "机上 LLM 未配置：请检查 Magisk /data/adb/phonemcp-voice/provider.json"
+                "The on-device language model is not configured. Check Magisk /data/adb/phonemcp-voice/provider.json."
             "bad request" in lower || "http verb" in lower || "{}post" in lower ->
-                "本地对话服务请求异常，请重试"
-            t.isBlank() -> "对话失败"
-            else -> "对话失败：${t.take(220)}"
+                "The local chat service returned an invalid request. Try again."
+            t.isBlank() -> "Chat failed."
+            else -> "Chat failed: ${t.take(220)}"
         }
     }
 
@@ -59,7 +59,7 @@ object PhoneMcpChatLogic {
      */
     fun isPhoneControlIntent(text: String): Boolean {
         val t = text.trim()
-        val core = t.replaceFirst(POLITE_PREFIX, "").trimStart('，', ',', ' ')
+        val core = t.replaceFirst(POLITE_PREFIX, "").replaceFirst(EN_POLITE_PREFIX, "").trimStart('，', ',', ' ')
         val isQuestion = QA_PREFIX.containsMatchIn(t) || QA_PREFIX.containsMatchIn(core)
         val isCommand =
             CONTROL_PREFIX.containsMatchIn(core) ||
@@ -85,7 +85,7 @@ object PhoneMcpChatLogic {
     }
 
     /** What a task's message says in the stored history (the chat shows its card, not this text). */
-    const val TASK_ACK = "已经开始在手机上操作，请看手机屏幕。"
+    const val TASK_ACK = "Started the task on your phone. Check the screen."
 
     /** The task id of a task handed to the helper process on rooted phones: never shown, only kept. */
     fun wakeTaskId(wakeId: String): String = "wake:${wakeId.ifBlank { "unknown" }}"
@@ -190,7 +190,15 @@ object PhoneMcpChatLogic {
     fun parseVoskError(text: String): String? =
         parseObject(text)?.let { obj ->
             obj["status"]?.jsonPrimitive?.contentOrNull?.takeIf { it != "0" }?.let { status ->
-                obj["message"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } ?: "语音识别出错（$status）"
+                val message = obj["message"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                when {
+                    "没有装" in message -> {
+                        val language = Regex("「([^」]+)」").find(message)?.groupValues?.get(1) ?: "requested"
+                        "The $language speech model is not installed on the phone."
+                    }
+                    message.isNotBlank() -> message
+                    else -> "Speech recognition failed ($status)"
+                }
             }
         }
 
@@ -245,17 +253,28 @@ object PhoneMcpChatLogic {
     private val POLITE_PREFIX =
         Regex("""^(你)?(请你|请|麻烦你|麻烦|劳驾|能不能|能否|可不可以|可以)?(帮我|替我|给我|帮忙)?(我想要|我想|我要)?""")
 
-    /** "在美团点一份外卖" / "用淘宝搜…" — a task inside a named app. */
-    private val IN_APP_TASK = Regex("""^(在|用|去|到)\S{1,10}?(里|上)?(点|买|搜索?|查|看|订|叫|下单|找)""")
+    private val EN_POLITE_PREFIX =
+        Regex(
+            """^(?:(?:please|kindly)\s+|(?:could|can|would)\s+you\s+|help\s+me\s+|I\s+(?:want|need)\s+you\s+to\s+)+""",
+            RegexOption.IGNORE_CASE,
+        )
+
+    /** Tasks inside a named app, in Chinese or English. */
+    private val IN_APP_TASK =
+        Regex(
+            """^(在|用|去|到)\S{1,10}?(里|上)?(点|买|搜索?|查|看|订|叫|下单|找)|^(?:in|on|using|with|through)\s+.{1,40}?\s+(?:tap|click|search|look up|find|order|buy|book|check|view|open|send|message|call|download|install|share|copy|paste|delete|edit|update)\b""",
+            RegexOption.IGNORE_CASE,
+        )
 
     private val QA_PREFIX =
-        Regex("""^(如何|怎么|怎样|什么是|为什么|能否告诉|可不可以告诉|帮我看看|解释一下)""")
+        Regex("""^(如何|怎么|怎样|什么是|为什么|能否告诉|可不可以告诉|帮我看看|解释一下|how do i|how can i|what is|what are|why|when|where|who|can you tell me|can you explain|could you explain|explain)""", RegexOption.IGNORE_CASE)
     private val CONTROL_PREFIX =
         Regex(
-            """^(打开|开启|启动|进入|切换到|关掉|关闭|退出|回到|返回|点击|点一下|滑动|上滑|下滑|左滑|右滑|截图|锁屏|解锁|拨打|打电话|发短信|去设置)""",
+            """^(打开|开启|启动|进入|切换到|关掉|关闭|退出|回到|返回|点击|点一下|滑动|上滑|下滑|左滑|右滑|截图|锁屏|解锁|拨打|打电话|发短信|去设置|open|launch|start|enter|switch to|close|quit|exit|go back|back|return|tap|click|swipe|scroll|take screenshot|screenshot|lock|unlock|call|dial|text|send sms|send message|send a message|send text|send email|go to settings|turn on|turn off|enable|disable|connect|disconnect|search|find|compare|draft|order|buy|book|download|install|share|copy|paste|delete|rename|create|save|set)""",
+            RegexOption.IGNORE_CASE,
         )
     private val CONTROL_VERB =
-        Regex("""(打开|开启|启动|关掉|关闭).{0,20}(应用|设置|相机|蓝牙|Wi-?Fi|wifi|相册|浏览器|文件|电话|短信)""", RegexOption.IGNORE_CASE)
+        Regex("""(打开|开启|启动|关掉|关闭|open|launch|start|close|enable|disable|turn on|turn off).{0,40}(应用|设置|相机|蓝牙|Wi-?Fi|wifi|相册|浏览器|文件|电话|短信|app|settings|camera|bluetooth|gallery|browser|files|phone|messages|whatsapp|telegram)""", RegexOption.IGNORE_CASE)
 }
 
 data class WakeResult(

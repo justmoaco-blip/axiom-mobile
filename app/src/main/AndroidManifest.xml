@@ -9,6 +9,7 @@
 
     <!-- Foreground services -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <!-- Boot receiver -->
@@ -152,6 +153,12 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="MCP server providing remote device control" />
         </service>
+
+        <!-- Voice call: keeps microphone access alive while the user switches apps -->
+        <service
+            android:name=".services.call.VoiceCallService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
 
         <!-- Embedded llama.cpp model server: keeps the app alive while the model runs -->
         <service

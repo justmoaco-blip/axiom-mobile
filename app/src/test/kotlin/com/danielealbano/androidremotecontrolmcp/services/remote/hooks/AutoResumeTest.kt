@@ -59,7 +59,7 @@ class AutoResumeTest {
             advanceTimeBy(5_000)
             coVerify(exactly = 0) { session.send(any(), any(), any()) }
             advanceUntilIdle()
-            coVerify { session.send("a1", match { "[自动续跑]" in it && "程序意外退出" in it }, any()) }
+            coVerify { session.send("a1", match { "[Automatic resume]" in it && "process exited unexpectedly" in it }, any()) }
             assertEquals(
                 ResumeOutcome.RESUMED,
                 hook.log.value

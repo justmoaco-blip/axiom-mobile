@@ -62,7 +62,7 @@ class FilesViewModel
 
                 val rpc = computers.rpc(computerId)
                 if (rpc == null) {
-                    _filesState.value = FilesUiState(error = "电脑没有连接")
+                    _filesState.value = FilesUiState(error = "Computer not connected")
                     return@launch
                 }
 
@@ -75,7 +75,7 @@ class FilesViewModel
                     .onSuccess { entries ->
                         _filesState.value = FilesUiState(entries = entries, currentPath = path)
                     }.onFailure { error ->
-                        _filesState.value = FilesUiState(error = error.message ?: "无法读取文件列表")
+                        _filesState.value = FilesUiState(error = error.message ?: "Could not read the file list")
                     }
             }
         }
@@ -90,7 +90,7 @@ class FilesViewModel
 
                 val rpc = computers.rpc(computerId)
                 if (rpc == null) {
-                    _filesState.value = _filesState.value.copy(error = "电脑没有连接", isLoading = false)
+                    _filesState.value = _filesState.value.copy(error = "Computer not connected", isLoading = false)
                     return@launch
                 }
 
@@ -104,8 +104,8 @@ class FilesViewModel
                         val lineCount = content.text?.split("\n")?.size ?: 0
                         val displayContent =
                             when {
-                                content.binary -> "这是二进制文件，不能在手机上预览"
-                                content.truncated -> "只显示了前 $lineCount 行"
+                                content.binary -> "This is a binary file and cannot be previewed on the phone."
+                                content.truncated -> "Showing only the first $lineCount lines."
                                 else -> content.text ?: ""
                             }
                         val fileContent =
@@ -124,7 +124,7 @@ class FilesViewModel
                     }.onFailure { error ->
                         _filesState.value =
                             _filesState.value.copy(
-                                error = error.message ?: "无法打开文件",
+                                error = error.message ?: "Could not open the file",
                                 isLoading = false,
                             )
                     }
@@ -146,7 +146,7 @@ class FilesViewModel
 
                 val rpc = computers.rpc(computerId)
                 if (rpc == null) {
-                    _diffState.value = DiffUiState(error = "电脑没有连接")
+                    _diffState.value = DiffUiState(error = "Computer not connected")
                     return@launch
                 }
 
@@ -166,7 +166,7 @@ class FilesViewModel
                             }
                         }
                     }.onFailure { error ->
-                        _diffState.value = DiffUiState(error = error.message ?: "无法订阅改动")
+                        _diffState.value = DiffUiState(error = error.message ?: "Could not subscribe to file changes")
                     }
             }
         }
@@ -186,7 +186,7 @@ class FilesViewModel
                         diffSubscriptionId = null
                         _diffState.value = DiffUiState(isWatching = false)
                     }.onFailure { error ->
-                        _diffState.value = _diffState.value.copy(error = error.message ?: "未知错误")
+                        _diffState.value = _diffState.value.copy(error = error.message ?: "Unknown error")
                     }
             }
         }

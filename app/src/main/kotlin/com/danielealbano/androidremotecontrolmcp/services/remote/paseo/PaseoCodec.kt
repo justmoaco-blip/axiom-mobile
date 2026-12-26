@@ -207,8 +207,8 @@ sealed interface PaseoFrame {
  */
 object PaseoFrames {
     private val json = Json { ignoreUnknownKeys = true }
-    private const val FAILED = "电脑那边没有做成"
-    private const val REFUSED = "电脑没有接收这条消息"
+    private const val FAILED = "The computer could not complete the task."
+    private const val REFUSED = "The computer did not accept this message."
 
     fun parse(frame: String): PaseoFrame {
         val root = runCatching { json.parseToJsonElement(frame).jsonObject }.getOrNull()

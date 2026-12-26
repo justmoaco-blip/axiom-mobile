@@ -44,25 +44,25 @@ fun CharacterImportSheet(
     if (!state.open) return
     ModalBottomSheet(onDismissRequest = actions.onClose) {
         Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("导入角色卡", style = MaterialTheme.typography.titleLarge)
+            Text("Import character cards", style = MaterialTheme.typography.titleLarge)
             when {
                 !state.hasPermission -> PermissionAsk(actions.onRequestPermission)
                 state.scanning -> Scanning()
-                state.found.isEmpty() -> Text("没有在手机里找到角色卡。", style = MaterialTheme.typography.bodyLarge)
+                state.found.isEmpty() -> Text("No character cards were found on this phone.", style = MaterialTheme.typography.bodyLarge)
                 else -> FoundList(state, actions.onImport)
             }
             Text(
-                "也可以在浏览器、微信里把角色卡（PNG 或 JSON）「分享」给本应用，会直接导入。",
+                "You can also share a character card (PNG or JSON) with this app from a browser or WeChat to import it directly.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (state.hasPermission) {
                     OutlinedButton(onClick = actions.onRescan, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Text("重新查找")
+                        Text("Search again")
                     }
                 }
-                TextButton(onClick = actions.onClose, modifier = Modifier.heightIn(min = 48.dp)) { Text("关闭") }
+                TextButton(onClick = actions.onClose, modifier = Modifier.heightIn(min = 48.dp)) { Text("Close") }
             }
             Spacer(Modifier.height(24.dp))
         }
@@ -71,9 +71,9 @@ fun CharacterImportSheet(
 
 @Composable
 private fun PermissionAsk(onRequest: () -> Unit) {
-    Text("要在手机里找角色卡，需要允许读取图片。", style = MaterialTheme.typography.bodyLarge)
+    Text("To find character cards on this phone, allow access to images.", style = MaterialTheme.typography.bodyLarge)
     Button(onClick = onRequest, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-        Text("允许读取图片", style = MaterialTheme.typography.titleMedium)
+        Text("Allow image access", style = MaterialTheme.typography.titleMedium)
     }
 }
 
@@ -81,7 +81,7 @@ private fun PermissionAsk(onRequest: () -> Unit) {
 private fun Scanning() {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         CircularProgressIndicator(modifier = Modifier.width(24.dp).height(24.dp), strokeWidth = 3.dp)
-        Text("正在查找角色卡…", style = MaterialTheme.typography.bodyLarge)
+        Text("Searching for character cards…", style = MaterialTheme.typography.bodyLarge)
     }
 }
 
@@ -90,7 +90,7 @@ private fun FoundList(
     state: ImportUiState,
     onImport: (DiscoveredUi) -> Unit,
 ) {
-    Text("找到 ${state.found.size} 张，点「导入」即可：", style = MaterialTheme.typography.bodyLarge)
+    Text("Found ${state.found.size}. Tap “Import” to continue:", style = MaterialTheme.typography.bodyLarge)
     LazyColumn(modifier = Modifier.heightIn(max = LIST_MAX_HEIGHT), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         items(state.found, key = { it.key }) { item ->
             FoundRow(item, importing = state.importing == item.key, onImport)
@@ -119,10 +119,10 @@ private fun FoundRow(
         }
         Spacer(Modifier.width(8.dp))
         if (item.alreadyImported) {
-            Text("已导入", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Imported", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             Button(onClick = { onImport(item) }, enabled = !importing, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(if (importing) "导入中…" else "导入")
+                Text(if (importing) "Importing…" else "Import")
             }
         }
     }

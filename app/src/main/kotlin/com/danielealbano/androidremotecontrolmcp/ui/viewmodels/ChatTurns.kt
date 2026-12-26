@@ -160,7 +160,7 @@ internal class ChatTurns(
         // even when they sound like a phone command ("把第二步删掉").
         val reviewing = state.skill.reviewing != null && attachment == null
         val focus = state.skill.focus?.takeIf { reviewing }
-        val shown = if (focus != null) "（针对第 ${focus + 1} 步）$text" else text
+        val shown = if (focus != null) "(about step ${focus + 1}) $text" else text
         val user =
             PhoneMcpChatLogic
                 .newBubble(role = "user", content = shown)

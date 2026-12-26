@@ -119,9 +119,9 @@ class TerminalViewModel
         private fun client(): PaseoTerminals? = computerId?.let(remoteComputers::rpc)?.let(::PaseoTerminals)
 
         private companion object {
-            const val NOT_CONNECTED = "电脑没有连接"
-            const val UNREADABLE = "读不到这台电脑上的终端"
-            const val NOT_CREATED = "没能在电脑上新建终端"
-            const val NOT_KILLED = "没能关掉这个终端"
+            const val NOT_CONNECTED = "Computer not connected"
+            const val UNREADABLE = "Could not read terminals on this computer"
+            const val NOT_CREATED = "Could not create a terminal on the computer"
+            const val NOT_KILLED = "Could not close this terminal"
         }
     }

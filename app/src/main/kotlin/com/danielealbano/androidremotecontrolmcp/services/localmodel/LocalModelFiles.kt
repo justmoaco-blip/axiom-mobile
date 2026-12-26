@@ -15,9 +15,11 @@ import kotlinx.coroutines.flow.update
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.io.FileInputStream
 import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -55,6 +57,30 @@ class LocalModelFiles
         fun installed(spec: LocalModelSpec): Boolean = spec.files.all { File(dir(spec), it.name).length() == it.bytes }
 
         fun installedModels(): List<LocalModelSpec> = store.models().filter { installed(it) }
+
+        /**
+         * Installs the bundled starter model into app-private storage on first use.
+         * The APK asset is checksum-verified before it can be selected by the local server.
+         */
+        suspend fun installBundledStarter(): Result<LocalModelSpec> = runCatching {
+            val spec = store.add(LocalModelCatalog.QWEN_05B_STARTER)
+            val target = File(dir(spec), spec.weights.name)
+            val verified = File(target.path + ".verified")
+            if (!target.isFile || target.length() != spec.weights.bytes || !verified.isFile) {
+                val temp = File(target.path + ".bundled-part")
+                context.assets.open("models/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf").use { input ->
+                    FileOutputStream(temp).use { output -> input.copyTo(output, BUFFER) }
+                }
+                check(temp.length() == spec.weights.bytes) { "Bundled Qwen model has an unexpected size." }
+                check(checksumMatches(temp, spec.weights.sha256)) { "Bundled Qwen model failed SHA-256 verification." }
+                check(temp.renameTo(target) || (target.delete() && temp.renameTo(target))) { "Could not install bundled Qwen model." }
+                verified.writeText(spec.weights.sha256)
+            } else {
+                check(checksumMatches(target, spec.weights.sha256)) { "Installed Qwen model failed SHA-256 verification." }
+            }
+            syncProvider()
+            spec
+        }
 
         /** Fetches every missing file of [spec]; cancelling the coroutine keeps the ".part" files. */
         suspend fun download(spec: LocalModelSpec): Result<Unit> =
@@ -102,6 +128,9 @@ class LocalModelFiles
             )
         }
 
+        private fun checksumMatches(file: File, expected: String): Boolean =
+            file.isFile && expected.isNotBlank() && sha256(file).equals(expected, ignoreCase = true)
+
         private fun report(
             spec: LocalModelSpec,
             bytes: Long,
@@ -123,6 +152,12 @@ class LocalModelFiles
             val start = if (append) part.length() else 0L
             body.use { input -> FileOutputStream(part, append).use { out -> copy(input, out, start, onBytes) } }
             check(part.length() == file.bytes) { "下载不完整，已保留进度，可以继续下载" }
+            if (file.sha256.isNotBlank()) {
+                val actual = sha256(part)
+                check(actual.equals(file.sha256, ignoreCase = true)) {
+                    "模型文件 SHA-256 校验失败，已保留下载文件；请重新下载"
+                }
+            }
             check(part.renameTo(target)) { "保存文件失败" }
         }
     }
@@ -181,4 +216,19 @@ object UrlConnectionRangeOpener : RangeOpener {
         val stream = if (code >= HTTP_ERROR) conn.errorStream else conn.inputStream
         return code to (stream ?: ByteArrayInputStream(ByteArray(0)))
     }
+}
+
+
+/** Streams a file through SHA-256 without loading a multi-hundred-megabyte model into RAM. */
+private fun sha256(file: File): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+    val buffer = ByteArray(BUFFER)
+    FileInputStream(file).use { input ->
+        var count = input.read(buffer)
+        while (count >= 0) {
+            digest.update(buffer, 0, count)
+            count = input.read(buffer)
+        }
+    }
+    return digest.digest().joinToString("") { "%02x".format(it) }
 }
