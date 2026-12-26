@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.danielealbano.androidremotecontrolmcp.services.skill.Skill
 import com.danielealbano.androidremotecontrolmcp.services.skill.SkillSource
 
-/** "录制操作": who does the task this time, the AI (from what the user says) or the user by hand. */
+/** "Record task": who does the task this time, the AI (from what the user says) or the user by hand. */
 @Composable
 fun RecordModeDialog(
     onPick: (ai: Boolean) -> Unit,
@@ -41,25 +41,25 @@ fun RecordModeDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("录制操作") },
+        title = { Text("Record task") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ModeOption(
                     icon = Icons.Default.RecordVoiceOver,
-                    title = "AI 录制",
-                    detail = "说出你要手机做的事，AI 做一遍，做成后自动存成技能",
+                    title = "AI recording",
+                    detail = "Describe what you want done. The AI performs it once and saves it as a reusable skill.",
                     onClick = { onPick(true) },
                 )
                 ModeOption(
                     icon = Icons.Default.PanTool,
-                    title = "人工录制",
-                    detail = "你自己操作一遍，用悬浮球暂停、停止，眼镜可以识别屏幕上的字或图",
+                    title = "Manual recording",
+                    detail = "Perform the task yourself. Use the floating control to pause or stop; the glasses icon can recognise text or images on screen.",
                     onClick = { onPick(false) },
                 )
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }
 
@@ -84,7 +84,7 @@ private fun ModeOption(
     }
 }
 
-/** "播放操作": the saved skills; tapping one runs it (after asking for its parameters, if any). */
+/** "Run saved task": the saved skills; tapping one runs it (after asking for its parameters, if any). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaySheet(
@@ -94,7 +94,7 @@ fun PlaySheet(
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Text(
-            "播放操作",
+            "Run saved task",
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
         )
@@ -111,10 +111,10 @@ fun PlaySheet(
                     .PaddingValues(bottom = 24.dp),
         ) {
             items(skills, key = { it.name }) { skill ->
-                val origin = if (skill.source == SkillSource.RECORDED) "录制" else "自动归档"
+                val origin = if (skill.source == SkillSource.RECORDED) "Recorded" else "Auto-saved"
                 ListItem(
                     headlineContent = { Text(skill.name) },
-                    supportingContent = { Text("${skill.steps.size} 步 · $origin · 运行 ${skill.runCount} 次") },
+                    supportingContent = { Text("${skill.steps.size} steps · $origin · run ${skill.runCount} times") },
                     modifier = Modifier.clickable(role = Role.Button) { onPick(skill) },
                 )
             }
@@ -151,8 +151,8 @@ fun SkillParamsDialog(
         },
         confirmButton = {
             val ready = values.values.all { it.isNotBlank() }
-            TextButton(onClick = { onRun(values.toMap()) }, enabled = ready) { Text("播放") }
+            TextButton(onClick = { onRun(values.toMap()) }, enabled = ready) { Text("Run") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }
