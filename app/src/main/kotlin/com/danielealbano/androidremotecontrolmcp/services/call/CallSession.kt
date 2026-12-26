@@ -94,7 +94,7 @@ class CallSession(
         scope.launch(io) {
             runCatching { connect() }.onFailure { e ->
                 release()
-                _ui.update { it.copy(error = e.message ?: "无法开始通话") }
+                _ui.update { it.copy(error = e.message ?: "Unable to start the call") }
             }
         }
     }
@@ -210,7 +210,7 @@ class CallSession(
         val frame = if (_ui.value.video && !choice.onDevice) frames?.capture() else null
         val user =
             PhoneMcpChatLogic.newBubble(role = "user", content = text).copy(
-                attachment = frame?.let { Attachment(Attachment.IMAGE, "通话画面.jpg", it.path, "image/jpeg") },
+                attachment = frame?.let { Attachment(Attachment.IMAGE, "call-frame.jpg", it.path, "image/jpeg") },
             )
         history = history + user
         backend.store.saveAt(conversation, history)
