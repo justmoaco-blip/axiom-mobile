@@ -169,7 +169,7 @@ class AssistantDesk
                 while (started.size > DeskRules.MAX_TASKS) started.removeFirst()
             }
             // Said before anything moves: the screen is about to leave whatever the user is looking at.
-            out("收到，开始在手机上做：$goal\n屏幕会切到别的应用；想让它停就发「停」。")
+            out("Got it. Starting on your phone: $goal\nThe screen will switch to other apps. Send “stop” at any time to halt the task.")
             val finished = runner.runs.current
             val ended = withTimeoutOrNull(TASK_TIMEOUT_MS) { finished.first { it?.id == id && it.status.finished } }
             out(ended?.let(::report) ?: "The task is still running, so I stopped waiting for a reply. Check the phone notification for progress or stop it there.")
@@ -194,6 +194,6 @@ class AssistantDesk
             const val NO_MODEL_TO_OPERATE =
                 "To control the phone through WeChat, first select a provider model for the assistant in the app. The current built-in default only supports chat."
             const val NOT_ALLOWED = "Phone control was not authorised."
-            const val NEEDS_A_GRANT = "\n某个应用第一次被操作，要先在手机上点过「始终允许」；这一步不能在微信里代办。"
+            const val NEEDS_A_GRANT = "\nThe first time an app is controlled, you must select “Always allow” on the phone. This approval cannot be given through WeChat."
         }
     }
