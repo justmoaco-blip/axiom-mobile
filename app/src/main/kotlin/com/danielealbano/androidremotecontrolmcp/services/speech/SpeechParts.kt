@@ -27,15 +27,15 @@ object LocalPorts {
  * @param voskUp the server already listens.
  * @param helperGone an earlier attempt to start it on this phone came to nothing.
  * @param inAppReady the recogniser inside the app is installed.
- * @param chinese the language to recognise is one the in-app recogniser knows.
+ * @param languageSupported the selected language is supported by the in-app recogniser.
  */
 data class SttRoute(
     val voskUp: Boolean,
     val helperGone: Boolean,
     val inAppReady: Boolean,
-    val chinese: Boolean,
+    val languageSupported: Boolean,
 ) {
-    fun shouldStartHelper(): Boolean = !voskUp && !helperGone && !(inAppReady && chinese)
+    fun shouldStartHelper(): Boolean = !voskUp && !helperGone && !(inAppReady && languageSupported)
 }
 
 /** 16-bit microphone samples as the recogniser and the level meter want them. Pure. */
