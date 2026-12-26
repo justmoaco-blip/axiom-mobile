@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -24,7 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.danielealbano.androidremotecontrolmcp.R
 
-/** Slides up from the bottom when the phone icon is tapped: voice call or video call. */
+/** The call picker intentionally offers voice only; screen context belongs to voice mode. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CallOptionsSheet(
@@ -34,7 +33,6 @@ fun CallOptionsSheet(
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.padding(bottom = 24.dp)) {
             CallOption(Icons.Default.Call, R.string.call_voice) { onPick(false) }
-            CallOption(Icons.Default.Videocam, R.string.call_video) { onPick(true) }
         }
     }
 }
