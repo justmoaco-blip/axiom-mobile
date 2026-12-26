@@ -5,6 +5,25 @@ package com.danielealbano.androidremotecontrolmcp.services.agent
  * on, and what it wrote down on the way. Screens are not kept from one turn to the next, so
  * anything seen and needed later only survives here.
  */
+/** Strict bounds for model-authored plans; malformed plans are rejected, never silently repaired. */
+internal sealed interface PlanValidation {
+    data class Valid(val steps: List<String>) : PlanValidation
+    data class Invalid(val reason: String) : PlanValidation
+}
+
+internal object PlanValidator {
+    fun validate(raw: List<String>): PlanValidation {
+        if (raw.isEmpty()) return PlanValidation.Invalid("A plan must contain at least one step.")
+        if (raw.size > TaskBoard.MAX_STEPS) return PlanValidation.Invalid("A plan may contain at most ${TaskBoard.MAX_STEPS} steps.")
+        val steps = raw.map(String::trim)
+        if (steps.any(String::isEmpty)) return PlanValidation.Invalid("Every plan step must contain an instruction.")
+        if (steps.any { it.length > MAX_STEP_CHARS }) return PlanValidation.Invalid("Each plan step must be at most $MAX_STEP_CHARS characters.")
+        return PlanValidation.Valid(steps)
+    }
+
+    private const val MAX_STEP_CHARS = 180
+}
+
 internal class TaskBoard {
     var steps: List<String> = emptyList()
         private set
@@ -42,9 +61,21 @@ internal class TaskBoard {
      */
     fun adopt(newSteps: List<String>) {
         earlier += items().filter { it.state == PlanState.DONE && !it.earlier }.map { it.copy(earlier = true) }
-        steps = newSteps.map { it.trim() }.filter { it.isNotEmpty() }.take(MAX_STEPS)
+        steps = newSteps.map { it.trim() }
         outcomes.clear()
         at = 0
+    }
+
+    /** A model cannot mark a plan complete while steps remain unvisited. */
+    fun completionIssue(requirePlan: Boolean): String? {
+        if (requirePlan && !planned) {
+            return "A task plan is required before reporting success. Create a plan, then execute it."
+        }
+        if (planned && at != steps.size) {
+            val next = (at + 1).coerceAtMost(steps.size)
+            return "The plan is not complete. Step $next of ${steps.size} remains. Continue from that step; do not report success yet."
+        }
+        return null
     }
 
     /**
@@ -170,9 +201,11 @@ internal class Planner(
 
     /** The model set or changed its plan; returns what it is told. */
     fun adopt(move: AgentMove.Plan): String {
+        val validated = PlanValidator.validate(move.steps)
+        if (validated is PlanValidation.Invalid) return "Plan rejected: ${validated.reason} Reply with a corrected plan."
+        val steps = (validated as PlanValidation.Valid).steps
         val changed = board.planned
-        board.adopt(move.steps)
-        if (!board.planned) return "The plan had no steps. Reply with plan and a list of short steps."
+        board.adopt(steps)
         events.planned(board.items())
         val listed = board.steps.mapIndexed { index, step -> "${index + 1}.$step" }.joinToString("；")
         events.step(AgentStep((if (changed) "Plan updated: " else "Plan set: ") + listed))
@@ -268,6 +301,23 @@ internal class Planner(
         events.planned(board.items())
         if (from in 1 until board.at) pending = board.rethinkAfter(from, move.outcome)
     }
+
+    /** Refuses skipped, missing or out-of-order plan step numbers before any tool is executed. */
+    fun stepIssue(move: AgentMove.Call): String? {
+        if (!board.planned) return null
+        val current = board.at
+        val allowed = if (current == 0) setOf(1) else setOf(current, current + 1).filter { it <= board.steps.size }.toSet()
+        if (move.step !in allowed) {
+            return "This action does not match the plan. Current step is ${if (current == 0) 1 else current}; use that step or the next step only."
+        }
+        if (current > 0 && move.step == current + 1 && move.outcome.isBlank()) {
+            return "Before moving to step ${move.step}, include a short outcome describing what the previous step achieved."
+        }
+        return null
+    }
+
+    /** A successful ending is accepted only when every planned step has been reached. */
+    fun completionIssue(ok: Boolean): String? = if (ok) board.completionIssue(planFirst) else null
 
     /** True when the model may not yet do something that [changesScreen]: there is no plan. */
     fun mustPlan(changesScreen: Boolean): Boolean = planFirst && changesScreen && !board.planned
