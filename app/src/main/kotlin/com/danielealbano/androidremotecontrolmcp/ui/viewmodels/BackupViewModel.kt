@@ -41,14 +41,14 @@ class BackupViewModel
             work { resolver ->
                 val out = resolver.openOutputStream(uri) ?: throw IOException(CANNOT_OPEN)
                 val count = out.use { archive.export(it) }
-                BackupUiState(result = "已备份 $count 个文件")
+                BackupUiState(result = "Backed up $count files")
             }
 
         fun importFrom(uri: Uri) =
             work { resolver ->
                 val input = resolver.openInputStream(uri) ?: throw IOException(CANNOT_OPEN)
                 val count = input.use { archive.import(it) }
-                BackupUiState(result = "已恢复 $count 个文件。请关掉应用再打开，内容才会显示出来。", restored = true)
+                BackupUiState(result = "Restored $count files. Close and reopen the app to see the restored content.", restored = true)
             }
 
         private fun work(job: (android.content.ContentResolver) -> BackupUiState) {
@@ -56,11 +56,11 @@ class BackupViewModel
             _ui.update { it.copy(working = true, result = null) }
             viewModelScope.launch(ioDispatcher) {
                 val done = runCatching { job(context.contentResolver) }
-                _ui.value = done.getOrElse { e -> BackupUiState(result = "没有成功：${e.message ?: CANNOT_OPEN}") }
+                _ui.value = done.getOrElse { e -> BackupUiState(result = "Failed: ${e.message ?: CANNOT_OPEN}") }
             }
         }
 
         private companion object {
-            const val CANNOT_OPEN = "打不开这个文件"
+            const val CANNOT_OPEN = "Could not open this file"
         }
     }
