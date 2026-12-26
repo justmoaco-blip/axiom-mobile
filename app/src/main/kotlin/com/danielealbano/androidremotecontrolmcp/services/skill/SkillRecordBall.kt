@@ -57,9 +57,9 @@ class SkillRecordBall(
             is RecorderState.Recording -> {
                 val p = parts ?: attach()
                 p.ball.glyph = if (state.paused) Glyph.PAUSE else Glyph.PLAY
-                p.ball.contentDescription = if (state.paused) "录制已暂停" else "正在录制"
+                p.ball.contentDescription = if (state.paused) "Recording paused" else "Recording"
                 p.toggle.glyph = if (state.paused) Glyph.PLAY else Glyph.PAUSE
-                p.toggle.contentDescription = if (state.paused) "继续录制" else "暂停录制"
+                p.toggle.contentDescription = if (state.paused) "Resume recording" else "Pause recording"
             }
         }
     }
@@ -87,12 +87,12 @@ class SkillRecordBall(
         val ballSize = service.dpPx(BALL_DP)
         val ball = GlyphView(service, Glyph.PLAY, rings = true)
         val ballLayout = FrameLayout(service).apply { addView(ball, FrameLayout.LayoutParams(ballSize, ballSize)) }
-        val toggle = roundButton(Glyph.PAUSE, "暂停录制", actions.onTogglePause)
+        val toggle = roundButton(Glyph.PAUSE, "Pause recording", actions.onTogglePause)
         val buttons =
             listOf(
                 toggle,
-                roundButton(Glyph.STOP, "停止并保存", actions.onStop),
-                roundButton(Glyph.GLASSES, "识别屏幕上的字或图", actions.onInspect),
+                roundButton(Glyph.STOP, "Stop and save", actions.onStop),
+                roundButton(Glyph.GLASSES, "Inspect screen text or images", actions.onInspect),
             )
         val ring = FrameLayout(service).apply { buttons.forEach(::addView) }
         val side = 2 * (service.dpPx(ORBIT_DP) + service.dpPx(BUTTON_DP) / 2 + service.dpPx(EDGE_DP))
