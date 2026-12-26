@@ -83,18 +83,6 @@ jobs:
           file app/src/main/jniLibs/arm64-v8a/libllama-server-exec.so
           readelf -h app/src/main/jniLibs/arm64-v8a/libllama-server-exec.so | grep -E 'Class:|Machine:'
 
-      - name: Download and verify bundled Qwen starter model
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p app/src/main/assets/models
-          MODEL="app/src/main/assets/models/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf"
-          curl --fail --location --retry 4 --retry-all-errors \
-            "https://huggingface.co/Dexter4471/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf" \
-            --output "$MODEL"
-          echo "3f8dca9ac6fd0a8c8300e1ff1141866ff2d0bc1388e3b74d9db08043b42ab758  $MODEL" | sha256sum --check
-          test "$(stat -c%s "$MODEL")" -eq 397813696
-
       - name: Download pinned speech runtime
         run: python3 scripts/fetch_sherpa_onnx.py
 
@@ -154,13 +142,12 @@ jobs:
           fi
           echo "Verified: AI and speech model weights are not bundled in the APK."
 
-      - name: Verify bundled ARM64 runtime and Qwen model
+      - name: Verify bundled ARM64 runtime
         run: |
           set -euo pipefail
           APK="app/build/outputs/apk/foss/debug/app-foss-debug.apk"
           unzip -l "$APK" | grep -q 'lib/arm64-v8a/libllama-server-exec.so'
-          unzip -l "$APK" | grep -q 'assets/models/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf'
-          echo "Verified: ARM64 llama.cpp runtime and Qwen starter weights are present."
+          echo "Verified: ARM64 llama.cpp runtime is present; AI model weights are intentionally excluded."
 
       - name: Upload AXIOM MOBILE APK
         uses: actions/upload-artifact@v7
