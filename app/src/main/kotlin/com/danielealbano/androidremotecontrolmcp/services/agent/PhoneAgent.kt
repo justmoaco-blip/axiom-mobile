@@ -235,6 +235,7 @@ class PhoneAgent(
         reply: String,
         move: AgentMove.Done,
     ): AgentOutcome? {
+        planner.completionIssue(move.ok)?.let { return told(reply, it) }
         val sentBack = mapper.search.beforeDone(move.ok)
         if (sentBack != null) return told(reply, sentBack)
         planner.closing(move.ok)
@@ -249,6 +250,7 @@ class PhoneAgent(
             when {
                 offered.none { it.name == move.tool } -> "There is no tool named ${move.tool}. Use one from the list."
                 planner.mustPlan(move.tool in CHANGES_SCREEN) -> Planner.PLAN_FIRST
+                planner.stepIssue(move) != null -> planner.stepIssue(move)
                 else -> null
             }
         if (refused != null) return told(reply, refused)
