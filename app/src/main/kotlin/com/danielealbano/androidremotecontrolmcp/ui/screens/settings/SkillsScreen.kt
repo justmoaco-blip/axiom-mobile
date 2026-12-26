@@ -87,7 +87,7 @@ private fun SkillList(viewModel: SkillsViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { RecordCard(viewModel) }
-        item { RunStatus(running, last) }
+        item { RunStatus(running, last, onStop = viewModel::stop) }
         items(skills, key = { it.name }) { skill ->
             SkillRow(
                 skill = skill,
@@ -161,6 +161,7 @@ private fun RecordCard(viewModel: SkillsViewModel) {
 private fun RunStatus(
     running: String?,
     last: SkillRunResult?,
+    onStop: () -> Unit,
 ) {
     val text =
         when {
@@ -171,11 +172,14 @@ private fun RunStatus(
             else -> "“${last.skillName}” did not finish (step ${last.stoppedAt ?: "-"}): ${last.message}"
         }
     val failed = running == null && last?.status == SkillRunStatus.FAILED
-    Text(
-        text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+        )
+        if (running != null) TextButton(onClick = onStop) { Text("Stop task") }
+    }
 }
 
 @Composable
