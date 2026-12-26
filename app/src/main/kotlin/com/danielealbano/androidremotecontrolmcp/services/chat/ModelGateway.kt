@@ -296,7 +296,7 @@ class ModelGateway
             onDelta: (String) -> Unit,
         ): ChatApiResult {
             val chosen = model.ifBlank { provider.models.firstOrNull().orEmpty() }
-            if (chosen.isBlank()) return ChatApiResult(ok = false, error = "服务商「${provider.name}」没有可用模型")
+            if (chosen.isBlank()) return ChatApiResult(ok = false, error = "Provider “${provider.name}” has no available models")
             val plain = ProviderRequests.body(provider.kind, chosen, messages.map { toApi(it) })
             val body = StreamingReplies.streamingBody(plain)
             val collected = StringBuilder()
@@ -428,7 +428,7 @@ class ModelGateway
             timeoutS: Int,
         ): ChatApiResult {
             val chosen = model.ifBlank { provider.models.firstOrNull().orEmpty() }
-            if (chosen.isBlank()) return ChatApiResult(ok = false, error = "服务商「${provider.name}」没有可用模型")
+            if (chosen.isBlank()) return ChatApiResult(ok = false, error = "Provider “${provider.name}” has no available models")
             val body = ProviderRequests.body(provider.kind, chosen, messages.map { toApi(it) })
             val sent =
                 runCatching {
@@ -470,7 +470,7 @@ class ModelGateway
             if (message.images.isEmpty()) {
                 message.text
             } else {
-                (listOf(message.text) + message.images.map { "[图片：${it.name}]" })
+                (listOf(message.text) + message.images.map { "[Image: ${it.name}]" })
                     .filter { it.isNotBlank() }
                     .joinToString("\n")
             }
