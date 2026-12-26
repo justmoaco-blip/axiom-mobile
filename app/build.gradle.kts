@@ -212,6 +212,10 @@ android {
         versionName = versionNameProp
     }
 
+    androidResources {
+        noCompress += "gguf"
+    }
+
     // Distribution flavors: `gms` (full app, GitHub/Play) and `foss` (F-Droid, no Google Play Services).
     // Release applicationId is identical for both flavors; debug builds get a per-flavor suffix (set via the
     // variant API in androidComponents below) so gms/foss debug builds can be installed side-by-side.
