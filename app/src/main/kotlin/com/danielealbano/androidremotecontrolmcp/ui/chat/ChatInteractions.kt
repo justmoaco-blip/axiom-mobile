@@ -120,7 +120,7 @@ private fun launch(
     title: String?,
 ) {
     val chooser = Intent.createChooser(intent, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    runCatching { context.startActivity(chooser) }.onFailure { toast(context, it.message ?: "无法打开") }
+    runCatching { context.startActivity(chooser) }.onFailure { toast(context, it.message ?: "Could not open") }
 }
 
 /** Opens a document attachment in whatever app handles its type. */
