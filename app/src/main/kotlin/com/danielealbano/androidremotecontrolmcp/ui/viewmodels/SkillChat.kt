@@ -75,7 +75,7 @@ class SkillChat(
         canWatchScreen: Boolean,
     ): Boolean {
         if (!ai && !canWatchScreen) {
-            ui.update { it.copy(error = "人工录制需要先在系统设置里打开本应用的无障碍服务") }
+            ui.update { it.copy(error = "Manual recording requires this app’s Accessibility service to be enabled in Android settings.") }
             return false
         }
         if (ai) deps.recording.begin(RecordMode.AI) else deps.manual.start()
