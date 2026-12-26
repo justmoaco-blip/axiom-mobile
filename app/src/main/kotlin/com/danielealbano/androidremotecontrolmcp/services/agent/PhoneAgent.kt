@@ -301,7 +301,7 @@ class PhoneAgent(
 
     companion object {
         const val MAX_STEPS = Planner.BASE_STEPS
-        const val OUT_OF_STEPS = "做了很多步还没完成，先停下来了"
+        const val OUT_OF_STEPS = "The task took too many steps without finishing, so it was stopped."
         private const val MAX_BAD_REPLIES = 3
         private const val RESULT_CHARS = 1_500
         private const val SCREEN_CHARS = 12_000
