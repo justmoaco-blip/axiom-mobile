@@ -9,8 +9,12 @@ import com.danielealbano.androidremotecontrolmcp.services.accessibility.WindowDa
  */
 object ScreenBlockers {
     private val CAPTCHA =
-        listOf("滑块验证", "向右滑动", "拖动滑块", "完成拼图", "安全验证", "人机验证", "请完成验证", "请依次点击", "最短线连接")
-    private val LOGIN = listOf("欢迎登录", "获取短信验证码")
+        listOf(
+            "滑块验证", "向右滑动", "拖动滑块", "完成拼图", "安全验证", "人机验证", "请完成验证", "请依次点击", "最短线连接",
+            "captcha", "slide to verify", "drag the slider", "complete the puzzle", "security verification",
+            "human verification", "verify you are human", "prove you are human", "select all images",
+        )
+    private val LOGIN = listOf("欢迎登录", "获取短信验证码", "sign in", "log in", "login", "enter password", "verification code", "one-time code")
 
     const val CAPTCHA_REASON = "The app displayed a CAPTCHA. Complete it yourself, then repeat your request."
     const val LOGIN_REASON = "The app requires you to sign in. Sign in yourself, then repeat your request."
