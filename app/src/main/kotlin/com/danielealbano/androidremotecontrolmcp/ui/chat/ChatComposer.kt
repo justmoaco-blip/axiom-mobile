@@ -328,7 +328,7 @@ private fun AttachButton(
                 },
             )
             DropdownMenuItem(
-                text = { Text("录制操作") },
+                text = { Text("Record task") },
                 leadingIcon = { Icon(Icons.Default.FiberManualRecord, contentDescription = null) },
                 enabled = state.recording == RecordMode.NONE,
                 onClick = {
@@ -337,7 +337,7 @@ private fun AttachButton(
                 },
             )
             DropdownMenuItem(
-                text = { Text("播放操作") },
+                text = { Text("Run saved task") },
                 leadingIcon = { Icon(Icons.Default.PlayArrow, contentDescription = null) },
                 enabled = state.playing == null,
                 onClick = {
