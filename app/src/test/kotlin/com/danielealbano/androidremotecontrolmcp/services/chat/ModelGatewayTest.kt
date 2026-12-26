@@ -94,12 +94,12 @@ class ModelGatewayTest {
     private val turns = listOf(ChatMessage("system", "s"), ChatMessage("user", "hi"))
 
     @Test
-    fun `no choice means the phone's own provider through the loopback server`() =
+    fun `no model on an unrooted phone returns setup guidance instead of calling dead loopback`() =
         runTest {
-            every { loopback.chat(any(), any()) } returns ChatApiResult(ok = true, content = "机上")
             val result = gateway.chat(turns, ModelChoice.ON_DEVICE)
-            assertEquals("机上", result.content)
-            verify { loopback.chat(listOf("system" to "s", "user" to "hi"), any()) }
+            assertFalse(result.ok)
+            assertTrue(result.error.contains("No AI model is connected"))
+            verify(exactly = 0) { loopback.chat(any(), any()) }
             assertTrue(http.calls.isEmpty())
         }
 
