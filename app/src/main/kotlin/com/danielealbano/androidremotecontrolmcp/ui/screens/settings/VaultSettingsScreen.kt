@@ -124,7 +124,7 @@ private fun VaultList(
         item { PrivacyNote(loadError, onReset = viewModel::resetVault) }
         item {
             Text(
-                if (slots.isEmpty()) "还没有内容。" else "Saved (tap an item to edit it manually)",
+                if (slots.isEmpty()) "No entries yet." else "Saved (tap an item to edit it manually)",
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(top = 8.dp),
             )
