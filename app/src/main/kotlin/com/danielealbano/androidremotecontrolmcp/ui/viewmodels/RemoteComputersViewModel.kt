@@ -67,7 +67,7 @@ data class ManualAddress(
     }
 }
 
-private const val RELAY = "中继"
+private const val RELAY = "Relay"
 private const val UNNAMED = "Computer"
 private const val NAME_CHARS = 24
 
