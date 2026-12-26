@@ -164,6 +164,10 @@ class SkillTools
                             )
                         }
 
+                        SkillRunStatus.STOPPED -> {
+                            appendLine("next: the user stopped this replay. Do not resume unless the user gives a new instruction.")
+                        }
+
                         SkillRunStatus.FAILED -> {
                             appendLine(
                                 "next: nothing after the failed step ran. " +
