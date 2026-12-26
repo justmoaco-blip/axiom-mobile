@@ -147,7 +147,7 @@ private fun VoiceLanguagePicker(
     onPick: (VoiceLanguage) -> Unit,
 ) {
     ListItem(
-        headlineContent = { Text("语音识别语言") },
+        headlineContent = { Text("Speech recognition language") },
         supportingContent = {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 VoiceLanguage.entries.forEach { language ->
