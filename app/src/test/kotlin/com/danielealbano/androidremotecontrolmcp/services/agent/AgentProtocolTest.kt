@@ -40,7 +40,10 @@ class AgentProtocolTest {
         assertTrue(PlanValidator.validate(listOf(" ")) is PlanValidation.Invalid)
         assertTrue(PlanValidator.validate(listOf("x".repeat(181))) is PlanValidation.Invalid)
         assertTrue(PlanValidator.validate(List(TaskBoard.MAX_STEPS + 1) { "Step $it" }) is PlanValidation.Invalid)
-        assertEquals(PlanValidation.Valid(listOf("Open app", "Find contact")), PlanValidator.validate(listOf(" Open app ", "Find contact")))
+        assertEquals(
+            PlanValidation.Valid(listOf("Open app", "Find contact")),
+            PlanValidator.validate(listOf(" Open app ", "Find contact")),
+        )
     }
 
     @Test
