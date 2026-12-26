@@ -62,7 +62,7 @@ class LocalCallStt(
     override fun start(lang: String?) {
         runCatching { model.recognizer() }
             .onSuccess { decoder = Decoder(it, it.createStream("")) }
-            .onFailure { events.onError(it.message ?: "识别引擎没有启动") }
+            .onFailure { events.onError(it.message ?: "Speech recognition engine did not start") }
     }
 
     // The microphone loop feeds while hanging up stops: never free the stream under a decode.

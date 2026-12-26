@@ -49,8 +49,11 @@ class LocalModelServer
         override fun spec(modelId: String): LocalModelSpec? = files.store.find(modelId)
 
         override suspend fun wake(modelId: String): String? {
-            val spec = files.store.find(modelId) ?: files.installedModels().firstOrNull()
-            return if (spec == null) "还没有下载本机模型" else start(spec)
+            val bundled = files.installBundledStarter().getOrElse {
+                return "The bundled Qwen model could not be installed: ${it.message}"
+            }
+            val spec = files.store.find(modelId) ?: bundled
+            return start(spec)
         }
 
         /**

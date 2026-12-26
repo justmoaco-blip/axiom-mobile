@@ -43,13 +43,13 @@ class SpeechPartsTest {
 
     @Test
     fun `the helper of rooted phones is only waited for when it can help`() {
-        val unknown = SttRoute(voskUp = false, helperGone = false, inAppReady = false, chinese = true)
+        val unknown = SttRoute(voskUp = false, helperGone = false, inAppReady = false, languageSupported = true)
         assertTrue(unknown.shouldStartHelper())
         assertFalse(unknown.copy(voskUp = true).shouldStartHelper())
         assertFalse(unknown.copy(helperGone = true).shouldStartHelper())
         assertFalse(unknown.copy(inAppReady = true).shouldStartHelper())
-        // The in-app recogniser only knows Chinese: for another language the helper is still worth a try.
-        assertTrue(unknown.copy(inAppReady = true, chinese = false).shouldStartHelper())
+        // The in-app recogniser supports English: for another language the helper is still worth a try.
+        assertTrue(unknown.copy(inAppReady = true, languageSupported = false).shouldStartHelper())
     }
 
     @Test

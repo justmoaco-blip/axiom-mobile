@@ -92,8 +92,8 @@ class BackupArchive(
 
     companion object {
         val ROOTS = listOf("conversations", "characters", "memory", "skills", "attachments", "groups")
-        const val NOT_A_BACKUP = "这个文件里没有可以恢复的内容"
-        const val TOO_BIG = "备份里有一个文件太大，没有恢复"
+        const val NOT_A_BACKUP = "This file does not contain a restorable backup"
+        const val TOO_BIG = "A file in the backup is too large and was not restored"
         private const val PART = ".restoring"
         private const val MAX_FILE_BYTES = 512L * 1024 * 1024
         private val SKIPPED_DIRS = listOf("/attachments/exports/")

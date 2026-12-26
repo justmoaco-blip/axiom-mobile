@@ -17,49 +17,49 @@ object SkillText {
             }
 
             is SkillStep.Image -> {
-                val what = step.label.ifBlank { "这张图" }
-                if (step.tap) "点图片「$what」" else "核对屏幕上有图片「$what」"
+                val what = step.label.ifBlank { "this image" }
+                if (step.tap) "Tap image “$what”" else "Verify that image “$what” is visible on screen"
             }
 
             is SkillStep.Collect -> {
-                "往下滑到底，收集清单（最多 ${step.maxItems} 条）"
+                "Scroll to the bottom and collect the list (up to ${step.maxItems} items)"
             }
 
             is SkillStep.Type -> {
-                if (step.target == null) "输入「${step.text}」" else "在「${describe(step.target)}」输入「${step.text}」"
+                if (step.target == null) "Enter “${step.text}”" else "Enter “${step.text}” in “${describe(step.target)}”"
             }
 
             is SkillStep.Verify -> {
-                "核对屏幕上有「${step.text}」" + if (step.ocr) "（必要时识别截图）" else ""
+                "Verify that “${step.text}” is visible on screen" + if (step.ocr) "(use screenshot text recognition if needed)" else ""
             }
 
             is SkillStep.Wait -> {
-                "等「${describe(step.target)}」出现"
+                "Wait for “${describe(step.target)}” to appear"
             }
 
             is SkillStep.Scroll -> {
-                if (step.direction == SkillScrollDirection.DOWN) "往下滑" else "往上滑"
+                if (step.direction == SkillScrollDirection.DOWN) "Scroll down" else "Scroll up"
             }
 
             SkillStep.Back -> {
-                "返回"
+                "Go back"
             }
 
             is SkillStep.HandOver -> {
-                "交给你" + if (step.reason.isBlank()) "" else "：${step.reason}"
+                "Hand over to you" + if (step.reason.isBlank()) "" else ": ${step.reason}"
             }
         }
 
     private fun describeLaunch(
         step: SkillStep.Launch,
         name: String?,
-    ): String = if (step.uri.isNullOrBlank()) "打开「${name ?: step.packageName}」" else "打开链接 ${step.uri}"
+    ): String = if (step.uri.isNullOrBlank()) "Open “${name ?: step.packageName}”" else "Open link ${step.uri}"
 
     private fun describeTap(step: SkillStep.Tap): String =
         when {
-            step.ocr -> "点「${describe(step.target)}」（识别截图找字）"
-            step.optional -> "点「${describe(step.target)}」（出现了才点）"
-            else -> "点「${describe(step.target)}」"
+            step.ocr -> "Tap “${describe(step.target)}” (locate text in screenshot)"
+            step.optional -> "Tap “${describe(step.target)}” if it appears"
+            else -> "Tap “${describe(step.target)}”"
         }
 
     fun describe(selector: NodeSelector): String =

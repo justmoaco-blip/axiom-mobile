@@ -94,12 +94,15 @@ class ModelGatewayTest {
     private val turns = listOf(ChatMessage("system", "s"), ChatMessage("user", "hi"))
 
     @Test
-    fun `no choice means the phone's own provider through the loopback server`() =
+    fun `legacy on-device choice activates the bundled Qwen model on an unrooted phone`() =
         runTest {
-            every { loopback.chat(any(), any()) } returns ChatApiResult(ok = true, content = "机上")
+            coEvery { local.wake(LocalModelCatalog.QWEN_05B_STARTER.id) } returns null
+            every { loopback.chat(any(), any()) } returns ChatApiResult(ok = true, content = "AXIOM is ready")
             val result = gateway.chat(turns, ModelChoice.ON_DEVICE)
-            assertEquals("机上", result.content)
-            verify { loopback.chat(listOf("system" to "s", "user" to "hi"), any()) }
+            assertTrue(result.ok)
+            assertEquals("AXIOM is ready", result.content)
+            coVerify { local.wake(LocalModelCatalog.QWEN_05B_STARTER.id) }
+            verify { loopback.chat(any(), any()) }
             assertTrue(http.calls.isEmpty())
         }
 

@@ -62,7 +62,7 @@ internal class Mapper(
             pending = "The screen has not changed since you were at \"${tree.here}\", so the map keeps you there. " +
                 "Name a new place only once the screen shows it, and note only what the screen shows."
             doubted = true
-            events.step(AgentStep("还在「${tree.here.substringAfterLast(Paths.SEP)}」", ok = false))
+            events.step(AgentStep("Still at “${tree.here.substringAfterLast(Paths.SEP)}”", ok = false))
             return
         }
         if (path.isNotEmpty()) screenThere = screen
@@ -71,7 +71,7 @@ internal class Mapper(
         tree.arrive(path, if (known?.reachable == true) 0 else recorded())
         trail += path
         if (known?.visited != true) {
-            events.step(AgentStep("到了「${path.take(LABEL_CHARS)}」"))
+            events.step(AgentStep("Arrived at “${path.take(LABEL_CHARS)}”"))
             search.arrived(path)
         }
     }
@@ -87,7 +87,7 @@ internal class Mapper(
             if (kept < 0) trail.clear() else trail.subList(kept + 1, trail.size).clear()
             if (kept < 0) trail += path
         }
-        events.step(AgentStep("去「${path.take(LABEL_CHARS)}」", ok = landing.landed))
+        events.step(AgentStep("Going to “${path.take(LABEL_CHARS)}”", ok = landing.landed))
         // Where the jump landed is read afresh; the screen it shows is not compared with the old one.
         if (landing.landed) screenThere = ""
         return when (landing) {

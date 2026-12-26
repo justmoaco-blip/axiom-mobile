@@ -85,7 +85,7 @@ class ActionRecorder
                 try {
                     plan(tool, arguments)
                 } catch (e: IllegalStateException) {
-                    Planned.Blocked("读不到屏幕：${e.message}")
+                    Planned.Blocked("Could not read the screen: ${e.message}")
                 }
             val result = call()
             if (result.isError != true) apply(planned, result)
@@ -98,7 +98,9 @@ class ActionRecorder
         ): Planned =
             when (tool) {
                 "click_node", "tap_node" -> tapNode(args.stringArg("node_id"))
+
                 "tap" -> tapAt(args.floatArg("x"), args.floatArg("y"))
+
                 TextTapTools.TOOL_NAME -> args.stringArg("text")?.trim()?.takeIf { it.isNotEmpty() }
                     ?.let { Planned.TextTap(it) } ?: Planned.Nothing
                 "type_append_text", "type_insert_text" -> typing(args.stringArg("node_id"), args.stringArg("text"))
@@ -174,7 +176,7 @@ class ActionRecorder
                 }
 
                 fieldState(nodeId)?.second == true -> {
-                    Planned.Blocked("往密码框里输入")
+                    Planned.Blocked("Typed into a password field")
                 }
 
                 else -> {
@@ -194,8 +196,8 @@ class ActionRecorder
         private fun typed(planned: Planned.Typing) {
             val text = fieldState(planned.nodeId)?.first ?: planned.typed
             when {
-                text == null -> journal.cannotReplay("不知道输入框里最后是什么")
-                McpToolUtils.contentRedactor.redact(text) != text -> journal.cannotReplay("输入了保险箱里的私人信息")
+                text == null -> journal.cannotReplay("The final contents of the input field are unknown")
+                McpToolUtils.contentRedactor.redact(text) != text -> journal.cannotReplay("Entered private information from the vault")
                 else -> journal.record(SkillStep.Type(planned.target, text))
             }
         }
@@ -205,7 +207,7 @@ class ActionRecorder
             if (journal.isEmpty) {
                 Planned.Nothing
             } else {
-                Planned.Blocked("用了 $tool")
+                Planned.Blocked("Used $tool")
             }
 
         companion object {

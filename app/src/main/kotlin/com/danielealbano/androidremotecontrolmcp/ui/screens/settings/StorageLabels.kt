@@ -16,10 +16,10 @@ object StorageLabels {
 
     private fun folderOf(entry: BuiltinStorageLocation): String =
         when (entry) {
-            BuiltinStorageLocation.DOWNLOADS -> "下载"
-            BuiltinStorageLocation.PICTURES -> "图片"
-            BuiltinStorageLocation.MOVIES -> "影片"
-            BuiltinStorageLocation.MUSIC -> "音乐"
+            BuiltinStorageLocation.DOWNLOADS -> "Downloads"
+            BuiltinStorageLocation.PICTURES -> "Pictures"
+            BuiltinStorageLocation.MOVIES -> "Movies"
+            BuiltinStorageLocation.MUSIC -> "Music"
         }
 
     /** "All files" once the media permission is granted; otherwise only what this app created. */
@@ -28,6 +28,6 @@ object StorageLabels {
         location: StorageLocation,
     ): String {
         val all = entry.displayNameAll != entry.displayNameOwned && location.name == entry.displayNameAll
-        return if (all) "全部文件" else "只有本应用创建的文件"
+        return if (all) "All files" else "Only files created by this app"
     }
 }

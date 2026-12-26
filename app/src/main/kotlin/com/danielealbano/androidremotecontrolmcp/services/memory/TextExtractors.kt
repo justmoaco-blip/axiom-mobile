@@ -49,7 +49,7 @@ object TextExtractors {
 
     /** DOCX is a zip; the body is `word/document.xml`, whose `<w:t>` runs carry the text. */
     fun docx(stream: InputStream): Extracted {
-        val xml = zipEntry(stream, DOCX_DOCUMENT) ?: throw IllegalArgumentException("不是有效的 .docx 文件")
+        val xml = zipEntry(stream, DOCX_DOCUMENT) ?: throw IllegalArgumentException("This is not a valid .docx file")
         return Extracted(tidy(docxText(xml)))
     }
 
@@ -120,7 +120,7 @@ object TextExtractors {
         var n = stream.read(buffer)
         while (n >= 0) {
             total += n
-            require(total <= MAX_BYTES) { "文件太大（超过 20MB）" }
+            require(total <= MAX_BYTES) { "File is too large (over 20 MB)" }
             out.write(buffer, 0, n)
             n = stream.read(buffer)
         }

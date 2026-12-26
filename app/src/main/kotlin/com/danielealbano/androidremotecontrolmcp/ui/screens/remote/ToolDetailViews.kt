@@ -52,50 +52,50 @@ fun ToolDetailView(
 
 @Composable
 private fun ShellDetailContent(detail: ToolCallDetail.Shell) {
-    DetailRow("命令：", detail.command)
-    if (!detail.cwd.isNullOrEmpty()) DetailRow("目录：", detail.cwd)
-    if (!detail.output.isNullOrEmpty()) DetailRow("输出：", detail.output)
-    if (detail.exitCode != null) DetailRow("返回码：", detail.exitCode.toString())
+    DetailRow("Command: ", detail.command)
+    if (!detail.cwd.isNullOrEmpty()) DetailRow("Directory: ", detail.cwd)
+    if (!detail.output.isNullOrEmpty()) DetailRow("Output: ", detail.output)
+    if (detail.exitCode != null) DetailRow("Exit code: ", detail.exitCode.toString())
 }
 
 @Composable
 private fun ReadDetailContent(detail: ToolCallDetail.Read) {
-    DetailRow("路径：", detail.filePath)
-    if (!detail.content.isNullOrEmpty()) DetailRow("内容：", detail.content)
+    DetailRow("Path: ", detail.filePath)
+    if (!detail.content.isNullOrEmpty()) DetailRow("Content: ", detail.content)
 }
 
 @Composable
 private fun EditDetailContent(detail: ToolCallDetail.Edit) {
-    DetailRow("路径：", detail.filePath)
-    if (!detail.oldString.isNullOrEmpty()) DetailRow("原文：", detail.oldString)
-    if (!detail.newString.isNullOrEmpty()) DetailRow("新文：", detail.newString)
+    DetailRow("Path: ", detail.filePath)
+    if (!detail.oldString.isNullOrEmpty()) DetailRow("Original: ", detail.oldString)
+    if (!detail.newString.isNullOrEmpty()) DetailRow("Replacement: ", detail.newString)
     if (!detail.unifiedDiff.isNullOrEmpty()) DetailRow("diff：", detail.unifiedDiff)
 }
 
 @Composable
 private fun WriteDetailContent(detail: ToolCallDetail.Write) {
-    DetailRow("路径：", detail.filePath)
-    if (!detail.content.isNullOrEmpty()) DetailRow("内容：", detail.content)
+    DetailRow("Path: ", detail.filePath)
+    if (!detail.content.isNullOrEmpty()) DetailRow("Content: ", detail.content)
 }
 
 @Composable
 private fun SearchDetailContent(detail: ToolCallDetail.Search) {
-    DetailRow("查询：", detail.query)
-    if (!detail.content.isNullOrEmpty()) DetailRow("结果：", detail.content)
-    if (detail.numMatches != null) DetailRow("匹配数：", detail.numMatches.toString())
+    DetailRow("Query: ", detail.query)
+    if (!detail.content.isNullOrEmpty()) DetailRow("Result: ", detail.content)
+    if (detail.numMatches != null) DetailRow("Matches: ", detail.numMatches.toString())
 }
 
 @Composable
 private fun FetchDetailContent(detail: ToolCallDetail.Fetch) {
     DetailRow("URL：", detail.url)
-    if (!detail.result.isNullOrEmpty()) DetailRow("结果：", detail.result)
-    if (detail.code != null) DetailRow("状态码：", detail.code.toString())
+    if (!detail.result.isNullOrEmpty()) DetailRow("Result: ", detail.result)
+    if (detail.code != null) DetailRow("Status code: ", detail.code.toString())
 }
 
 @Composable
 private fun SubAgentDetailContent(detail: ToolCallDetail.SubAgent) {
-    if (!detail.subAgentType.isNullOrEmpty()) DetailRow("类型：", detail.subAgentType)
-    if (!detail.log.isNullOrEmpty()) DetailRow("日志：", detail.log)
+    if (!detail.subAgentType.isNullOrEmpty()) DetailRow("Type: ", detail.subAgentType)
+    if (!detail.log.isNullOrEmpty()) DetailRow("Log: ", detail.log)
 }
 
 @Composable

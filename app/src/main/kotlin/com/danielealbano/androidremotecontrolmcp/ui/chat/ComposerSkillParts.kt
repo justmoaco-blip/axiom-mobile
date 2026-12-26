@@ -98,8 +98,8 @@ fun SkillStrip(
 ) {
     val recordingText =
         when (state.recording) {
-            RecordMode.AI -> "AI 录制中：对着手机说出你要做的事"
-            RecordMode.MANUAL -> "人工录制中：用悬浮球暂停、停止或识别屏幕"
+            RecordMode.AI -> "AI recording: Tell me what you want done on your phone"
+            RecordMode.MANUAL -> "Manual recording: Use the floating control to pause, stop or inspect the screen"
             RecordMode.NONE -> null
         }
     recordingText?.let { text ->
@@ -107,12 +107,13 @@ fun SkillStrip(
             Box(Modifier.size(DOT).background(GlowColors.first(), CircleShape))
             Spacer(Modifier.width(8.dp))
             Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-            TextButton(onClick = attach.skill.onStopRecording) { Text("停止录制") }
+            TextButton(onClick = attach.skill.onStopRecording) { Text("Stop recording") }
         }
     }
     state.playing?.let { name ->
         Row(modifier = Modifier.padding(StripPadding), verticalAlignment = Alignment.CenterVertically) {
-            Text("正在播放「$name」…", style = MaterialTheme.typography.bodyMedium)
+            Text("Running “$name”…", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            TextButton(onClick = attach.skill.onStopPlayback) { Text("Stop task") }
         }
     }
     state.focusLabel?.let { label ->
@@ -124,7 +125,7 @@ fun SkillStrip(
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = attach.skill.onClearFocus) {
-                Icon(Icons.Default.Close, contentDescription = "不针对这一步了")
+                Icon(Icons.Default.Close, contentDescription = "Clear step focus")
             }
         }
     }

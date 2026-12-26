@@ -26,8 +26,8 @@ object PaseoPairing : Pairing {
 
     /** The offer format (`v`) and the relay protocol this app speaks. */
     const val PROTOCOL = 2
-    const val NOT_A_LINK = "这不是配对链接。请在电脑上的 Paseo 里打开「配对设备」，复制链接或扫二维码。"
-    const val UNSUPPORTED = "这个配对链接的版本本应用还不认识，请更新应用。"
+    const val NOT_A_LINK = "This is not a pairing link. Open “Pair device” in Paseo on the computer, then copy the link or scan the QR code."
+    const val UNSUPPORTED = "This app does not recognise this pairing-link version. Update the app."
     private const val OFFER_MARK = "#offer="
     private const val KEY_BYTES = 32
     private const val MAX_PORT = 65_535

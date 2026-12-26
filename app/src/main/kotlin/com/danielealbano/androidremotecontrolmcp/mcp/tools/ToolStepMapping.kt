@@ -28,7 +28,7 @@ internal object ToolStepMapping {
             "shadow_open_app" -> launch(args.stringArg("package_id"), args.stringArg("uri"))
             "open_uri" -> launch(args.stringArg("package_name"), args.stringArg("uri"))
             "skill_run" -> Planned.SkillRun(args.stringArg("utterance"))
-            in ActionRecorder.UNREPLAYABLE -> Planned.Blocked("用了 $tool")
+            in ActionRecorder.UNREPLAYABLE -> Planned.Blocked("Used $tool")
             else -> Planned.Nothing
         }
 
@@ -48,7 +48,7 @@ internal object ToolStepMapping {
         when (direction?.lowercase()) {
             "down" -> Planned.Step(SkillStep.Scroll(SkillScrollDirection.DOWN))
             "up" -> Planned.Step(SkillStep.Scroll(SkillScrollDirection.UP))
-            else -> Planned.Blocked("左右滑动")
+            else -> Planned.Blocked("Horizontal swipe")
         }
 
     private fun swipe(args: JsonObject?): Planned {
@@ -56,7 +56,7 @@ internal object ToolStepMapping {
         val dy = (args.floatArg("y1") ?: 0f) - (args.floatArg("y2") ?: 0f)
         return when {
             dy != 0f && abs(dy) >= abs(dx) -> scroll(if (dy > 0) "down" else "up")
-            else -> Planned.Blocked("左右滑动")
+            else -> Planned.Blocked("Horizontal swipe")
         }
     }
 
@@ -65,7 +65,7 @@ internal object ToolStepMapping {
         uri: String?,
     ): Planned =
         if (packageName.isNullOrBlank()) {
-            Planned.Blocked("打开链接时没有指明应用")
+            Planned.Blocked("No app was specified when opening the link")
         } else {
             Planned.Step(SkillStep.Launch(packageName.trim(), uri?.takeIf { it.isNotBlank() }))
         }

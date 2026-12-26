@@ -399,6 +399,7 @@ private fun attachActions(
                 onRecord = { host.recordDialog = true },
                 onPlay = { host.playSheet = true },
                 onStopRecording = viewModel.skills::stopRecording,
+                onStopPlayback = viewModel.skills::stopPlayback,
                 onClearFocus = { viewModel.skills.review(viewModel.ui.value.skill.reviewing) },
             ),
     )

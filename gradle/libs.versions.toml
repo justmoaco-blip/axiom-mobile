@@ -30,6 +30,7 @@ java-jwt = "4.5.2"
 coil = "3.2.0"
 zxing = "3.5.3"
 pdfbox-android = "2.0.27.0"
+commons-compress = "1.27.1"
 tesseract4android = "4.8.0"
 
 # SLF4J (routes SDK logs to android.util.Log)
@@ -136,6 +137,7 @@ zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" 
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 coil-network = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
 pdfbox-android = { group = "com.tom-roush", name = "pdfbox-android", version.ref = "pdfbox-android" }
+commons-compress = { group = "org.apache.commons", name = "commons-compress", version.ref = "commons-compress" }
 tesseract4android = { group = "com.github.adaptech-cz.Tesseract4Android", name = "tesseract4android", version.ref = "tesseract4android" }
 
 # MCP SDK

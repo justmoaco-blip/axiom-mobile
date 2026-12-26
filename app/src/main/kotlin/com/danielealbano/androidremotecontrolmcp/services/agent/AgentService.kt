@@ -27,12 +27,12 @@ object AgentNotices {
 
     fun title(run: AgentRun): String =
         when (run.status) {
-            RunStatus.RUNNING -> "正在操作手机"
-            RunStatus.WAITING_APPROVAL -> "等你允许后继续"
-            RunStatus.DONE -> "做完了"
-            RunStatus.FAILED -> "没有做成"
-            RunStatus.STOPPED -> "已停止"
-            RunStatus.HANDED_OVER -> "需要你接手"
+            RunStatus.RUNNING -> "Controlling your phone"
+            RunStatus.WAITING_APPROVAL -> "Waiting for your approval"
+            RunStatus.DONE -> "Completed"
+            RunStatus.FAILED -> "Could not complete"
+            RunStatus.STOPPED -> "Stopped"
+            RunStatus.HANDED_OVER -> "Needs your input"
         }
 
     /** While it runs: "第 3 步：点「搜索」"; afterwards: what the user is told. */
@@ -41,7 +41,7 @@ object AgentNotices {
         return when {
             run.status.finished -> run.result.ifBlank { run.goal }
             last == null -> run.goal
-            else -> "第 ${run.steps.size} 步：${last.label}"
+            else -> "Step ${run.steps.size}: ${last.label}"
         }
     }
 
@@ -63,13 +63,13 @@ internal class TaskNotifications(
             .setSmallIcon(R.drawable.ic_notification)
             .setContentIntent(openApp())
 
-    fun idle(): Notification = base(CHANNEL_PROGRESS).setContentTitle("手机操作").build()
+    fun idle(): Notification = base(CHANNEL_PROGRESS).setContentTitle("Phone task").build()
 
     fun progress(run: AgentRun): Notification {
-        val reply = RemoteInput.Builder(AgentActionReceiver.KEY_NOTE).setLabel("补充一句").build()
+        val reply = RemoteInput.Builder(AgentActionReceiver.KEY_NOTE).setLabel("Add a note").build()
         val add =
             NotificationCompat.Action
-                .Builder(0, "补充", action(AgentActionReceiver.ACTION_NOTE, mutable = true))
+                .Builder(0, "Add note", action(AgentActionReceiver.ACTION_NOTE, mutable = true))
                 .addRemoteInput(reply)
                 .build()
         return base(CHANNEL_PROGRESS)
@@ -78,8 +78,8 @@ internal class TaskNotifications(
             .setStyle(NotificationCompat.BigTextStyle().bigText(AgentNotices.detail(run)))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .addAction(0, "停止", action(AgentActionReceiver.ACTION_STOP, mutable = false))
-            .addAction(0, "交给我", action(AgentActionReceiver.ACTION_TAKE_OVER, mutable = false))
+            .addAction(0, "Stop", action(AgentActionReceiver.ACTION_STOP, mutable = false))
+            .addAction(0, "Hand over to me", action(AgentActionReceiver.ACTION_TAKE_OVER, mutable = false))
             .addAction(add)
             .build()
     }
@@ -172,9 +172,9 @@ class AgentService : Service() {
 
     private fun ensureChannels() {
         val progress =
-            NotificationChannel(TaskNotifications.CHANNEL_PROGRESS, "手机操作进度", NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(TaskNotifications.CHANNEL_PROGRESS, "Phone task progress", NotificationManager.IMPORTANCE_LOW)
         val results =
-            NotificationChannel(TaskNotifications.CHANNEL_RESULT, "手机操作结果", NotificationManager.IMPORTANCE_HIGH)
+            NotificationChannel(TaskNotifications.CHANNEL_RESULT, "Phone task results", NotificationManager.IMPORTANCE_HIGH)
         manager()?.createNotificationChannels(listOf(progress, results))
     }
 

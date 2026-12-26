@@ -29,7 +29,7 @@ class ScreenText(
     /**
      * Everything written on the control [id] and inside it. A button is often a bare container
      * whose words sit on a child: judging a tap by the container's own (empty) label would miss
-     * "提交订单" entirely.
+     * "Place order" entirely.
      */
     fun wordsWithin(id: String): String {
         val seen = LinkedHashSet<String>()
@@ -172,11 +172,11 @@ object StepLabels {
         val node = screen.labels[args.text("node_id")].orEmpty().short()
         val typed = args.text("text").ifEmpty { args.text("new_text") }.short()
         return when (tool) {
-            "open_app", "shadow_open_app" -> "打开「${appName(args.text("package_id"))}」"
-            "click_node", "tap_node" -> if (node.isEmpty()) "点一下" else "点「$node」"
-            "long_click_node" -> if (node.isEmpty()) "长按" else "长按「$node」"
-            "tap_text" -> "点「$typed」"
-            in TYPING -> "输入「$typed」"
+            "open_app", "shadow_open_app" -> "Open “${appName(args.text("package_id"))}”"
+            "click_node", "tap_node" -> if (node.isEmpty()) "Tap the screen" else "Tap “$node”"
+            "long_click_node" -> if (node.isEmpty()) "Long-press the screen" else "Long-press “$node”"
+            "tap_text" -> "Tap “$typed”"
+            in TYPING -> "Type “$typed”"
             else -> FIXED[tool] ?: tool
         }
     }
@@ -186,24 +186,24 @@ object StepLabels {
     /** Steps that read the same whatever their arguments. */
     private val FIXED =
         mapOf(
-            "type_clear_text" to "清空输入框",
-            "scroll" to "滑动屏幕",
-            "swipe" to "滑动屏幕",
-            "scroll_to_node" to "滑动屏幕",
-            "press_back" to "返回",
-            "press_home" to "回到桌面",
-            "get_screen_state" to "看屏幕",
-            "find_nodes" to "看屏幕",
-            "get_node_details" to "看屏幕",
-            "wait_for_idle" to "等页面加载",
-            "wait_for_node" to "等页面加载",
-            "list_apps" to "找应用",
-            "open_uri" to "打开链接",
-            "vault_fill" to "代填资料",
-            "system_autofill" to "代填资料",
-            "vault_list_slots" to "查看可代填的资料",
-            "skill_run" to "重放技能",
-            "dismiss_keyboard" to "收起键盘",
+            "type_clear_text" to "Clear the input field",
+            "scroll" to "Scroll the screen",
+            "swipe" to "Scroll the screen",
+            "scroll_to_node" to "Scroll the screen",
+            "press_back" to "Go back",
+            "press_home" to "Go to the home screen",
+            "get_screen_state" to "Read the screen",
+            "find_nodes" to "Read the screen",
+            "get_node_details" to "Read the screen",
+            "wait_for_idle" to "Wait for the screen to load",
+            "wait_for_node" to "Wait for the screen to load",
+            "list_apps" to "Find apps",
+            "open_uri" to "Open a link",
+            "vault_fill" to "Fill private information",
+            "system_autofill" to "Fill private information",
+            "vault_list_slots" to "View available autofill entries",
+            "skill_run" to "Run a saved skill",
+            "dismiss_keyboard" to "Dismiss the keyboard",
         )
 
     private fun JsonObject.text(key: String): String = (this[key] as? JsonPrimitive)?.contentOrNull.orEmpty()

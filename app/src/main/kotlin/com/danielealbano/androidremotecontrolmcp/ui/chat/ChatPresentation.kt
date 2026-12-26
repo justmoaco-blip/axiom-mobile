@@ -108,10 +108,10 @@ object ChatPresentation {
     /** Greeting for the empty conversation, by local hour of day (0–23). */
     fun greeting(hour: Int): String =
         when (hour) {
-            in MORNING_START until NOON_START -> "早上好"
-            in NOON_START until AFTERNOON_START -> "中午好"
-            in AFTERNOON_START until EVENING_START -> "下午好"
-            else -> "晚上好"
+            in MORNING_START until NOON_START -> "Good morning"
+            in NOON_START until AFTERNOON_START -> "Hello"
+            in AFTERNOON_START until EVENING_START -> "Good afternoon"
+            else -> "Good evening"
         }
 
     private fun precedingUserText(

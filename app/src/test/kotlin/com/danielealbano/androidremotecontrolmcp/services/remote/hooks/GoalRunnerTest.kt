@@ -188,11 +188,11 @@ class GoalRunnerTest {
 
     @Test
     fun `the check is told the round and what was missing last time`() {
-        val run = GoalRun("g", "pc", "电脑", "a1", "代理", "目标", "标准", 3, 0, 0, 0, round = 2, missing = "没贴结果")
+        val run = GoalRun("g", "pc", "电脑", "a1", "代理", "目标", "标准", 3, 0, 0, 0, round = 2, missing = "missing evidence")
         val asked = GoalJudge.messages(run, "回复").last().text
-        assertTrue("第 2 轮" in asked && "没贴结果" in asked)
+        assertTrue("round 2" in asked && "missing evidence" in asked)
         val first = GoalJudge.messages(run.copy(round = 1, missing = ""), "回复").last().text
-        assertTrue("第一轮" in first)
+        assertTrue("first round" in first)
     }
 
     @Test

@@ -15,16 +15,16 @@ sealed class TimelineEntry(
     data class UserMessage(
         val text: String,
         val messageId: String,
-    ) : TimelineEntry("用户：${text.lineSequence().firstOrNull().orEmpty().take(SUMMARY_TRUNCATE_LENGTH)}")
+    ) : TimelineEntry("User: ${text.lineSequence().firstOrNull().orEmpty().take(SUMMARY_TRUNCATE_LENGTH)}")
 
     data class AssistantMessage(
         val text: String,
         val messageId: String,
-    ) : TimelineEntry("助手：${text.lineSequence().firstOrNull().orEmpty().take(SUMMARY_TRUNCATE_LENGTH)}")
+    ) : TimelineEntry("Assistant: ${text.lineSequence().firstOrNull().orEmpty().take(SUMMARY_TRUNCATE_LENGTH)}")
 
     data class Reasoning(
         val text: String,
-    ) : TimelineEntry("思考：${text.lineSequence().firstOrNull().orEmpty().take(SUMMARY_TRUNCATE_LENGTH)}")
+    ) : TimelineEntry("Thinking: ${text.lineSequence().firstOrNull().orEmpty().take(SUMMARY_TRUNCATE_LENGTH)}")
 
     data class ToolCall(
         val callId: String,
@@ -36,11 +36,11 @@ sealed class TimelineEntry(
 
     data class Todo(
         val items: List<TodoItem>,
-    ) : TimelineEntry("待办 ${items.count { it.completed }}/${items.size}")
+    ) : TimelineEntry("To-do ${items.count { it.completed }}/${items.size}")
 
     data class Error(
         val message: String,
-    ) : TimelineEntry("错误：${message.take(SUMMARY_TRUNCATE_LENGTH)}")
+    ) : TimelineEntry("Error: ${message.take(SUMMARY_TRUNCATE_LENGTH)}")
 
     data class Notification(
         val level: String,
@@ -51,21 +51,21 @@ sealed class TimelineEntry(
         val status: String,
         val trigger: String? = null,
         val preTokens: Int? = null,
-    ) : TimelineEntry("消息合并（$status）")
+    ) : TimelineEntry("Messages merged ($status)")
 
     data class Plugin(
         val id: String,
         val pluginId: String,
         val kind: String,
         val version: Int,
-    ) : TimelineEntry("插件：$kind")
+    ) : TimelineEntry("Plugin: $kind")
 
     companion object {
         private fun levelLabel(level: String): String =
             when (level) {
-                "info" -> "信息"
-                "warning" -> "警告"
-                "error" -> "错误"
+                "info" -> "Information"
+                "warning" -> "Warning"
+                "error" -> "Error"
                 else -> level
             }
     }
@@ -79,26 +79,26 @@ sealed class ToolCallDetail(
         val cwd: String? = null,
         val output: String? = null,
         val exitCode: Int? = null,
-    ) : ToolCallDetail("运行命令：$command")
+    ) : ToolCallDetail("Run command: $command")
 
     data class Read(
         val filePath: String,
         val content: String? = null,
         val offset: Int? = null,
         val limit: Int? = null,
-    ) : ToolCallDetail("读文件：$filePath")
+    ) : ToolCallDetail("Read file: $filePath")
 
     data class Edit(
         val filePath: String,
         val oldString: String? = null,
         val newString: String? = null,
         val unifiedDiff: String? = null,
-    ) : ToolCallDetail("改文件：$filePath")
+    ) : ToolCallDetail("Edit file: $filePath")
 
     data class Write(
         val filePath: String,
         val content: String? = null,
-    ) : ToolCallDetail("写文件：$filePath")
+    ) : ToolCallDetail("Write file: $filePath")
 
     data class Search(
         val query: String,
@@ -108,7 +108,7 @@ sealed class ToolCallDetail(
         val webResults: List<WebResult>? = null,
         val numFiles: Int? = null,
         val numMatches: Int? = null,
-    ) : ToolCallDetail("搜索：$query")
+    ) : ToolCallDetail("Search: $query")
 
     data class WebResult(
         val title: String,
@@ -120,14 +120,14 @@ sealed class ToolCallDetail(
         val prompt: String? = null,
         val result: String? = null,
         val code: Int? = null,
-    ) : ToolCallDetail("抓取：$url")
+    ) : ToolCallDetail("Fetch: $url")
 
     data class SubAgent(
         val subAgentType: String? = null,
         val description: String? = null,
         val childSessionId: String? = null,
         val log: String,
-    ) : ToolCallDetail("子代理：$subAgentType")
+    ) : ToolCallDetail("Sub-agent: $subAgentType")
 
     data class PlainText(
         val label: String? = null,
@@ -137,17 +137,17 @@ sealed class ToolCallDetail(
 
     data class Plan(
         val text: String,
-    ) : ToolCallDetail("计划：${text.lineSequence().firstOrNull().orEmpty().take(DETAIL_TRUNCATE_LENGTH)}")
+    ) : ToolCallDetail("Plan: ${text.lineSequence().firstOrNull().orEmpty().take(DETAIL_TRUNCATE_LENGTH)}")
 
     data class WorktreeSetup(
         val type: String = "worktree_setup",
         val setup: String? = null,
-    ) : ToolCallDetail("工作区设置")
+    ) : ToolCallDetail("Workspace settings")
 
     data class Unknown(
         val input: String? = null,
         val output: String? = null,
-    ) : ToolCallDetail("未知工具")
+    ) : ToolCallDetail("Unknown tool")
 }
 
 data class TodoItem(

@@ -70,7 +70,7 @@ class MessageReader
             job =
                 scope.launch {
                     val outcome = runCatching { read(text, voice) }
-                    val failure = outcome.exceptionOrNull()?.takeIf { isActive }?.let { it.message ?: "朗读失败" }
+                    val failure = outcome.exceptionOrNull()?.takeIf { isActive }?.let { it.message ?: "Read aloud failed" }
                     _state.update { if (it.messageId == messageId) ReadingState(error = failure) else it }
                 }
         }

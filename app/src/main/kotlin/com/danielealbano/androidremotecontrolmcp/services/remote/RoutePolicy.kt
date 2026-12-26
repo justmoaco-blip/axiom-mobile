@@ -12,7 +12,7 @@ import javax.net.ssl.SSLException
  * Pure.
  */
 object RoutePolicy {
-    const val NEEDS_TLS = "这个地址在公网上，必须用加密传输（打开「加密传输」，或改用扫码配对）。不加密的连接只能用于局域网和组网内的地址。"
+    const val NEEDS_TLS = "This is a public internet address and must use encryption. Enable encrypted transport or pair by QR code. Unencrypted connections are only allowed for local-network or private mesh-network addresses."
     private const val OCTETS = 4
 
     /** Unique-local and link-local prefixes. */
@@ -80,13 +80,13 @@ data class LinkFailure(
 
 /** Says, in words a person can act on, why a computer could not be reached. Pure. */
 object LinkDiagnosis {
-    const val WRONG_PASSWORD = "口令不对，或这台电脑不再认这个口令。"
-    const val NOT_PAIRED = "这台电脑不认这次配对了，请在电脑上重新配对。"
-    const val NO_SUCH_NAME = "找不到这个地址（域名解析失败）。检查地址有没有写错、手机能不能上网。"
-    const val CERTIFICATE = "加密连接的证书有问题：地址和证书对不上，或证书不被信任。"
-    const val VPN_CONFLICT = "连不上。手机上正开着一个 VPN 类应用，而这个地址在组网内网里：代理软件和组网软件不能同时开。可以关掉其中一个，或改用扫码中继、frp 这类公网地址。"
-    const val CLOSED_PORT = "连不上这个地址的端口。电脑可能关机或睡眠了，Paseo 可能没在运行，或防火墙挡住了。"
-    const val NO_ANSWER = "电脑没有回应。它可能关机或睡眠了，或 Paseo 没在运行。"
+    const val WRONG_PASSWORD = "The pairing password is incorrect, or this computer no longer recognises it."
+    const val NOT_PAIRED = "This computer no longer recognises this pairing. Pair it again from the computer."
+    const val NO_SUCH_NAME = "This address could not be found (DNS lookup failed). Check the address and your phone’s internet connection."
+    const val CERTIFICATE = "The encrypted connection certificate is invalid: the address may not match the certificate, or the certificate may not be trusted."
+    const val VPN_CONFLICT = "Could not connect. A VPN-style app is active on the phone, but this address is on a private mesh network. Proxy and mesh-network apps may conflict. Close one of them or use a public relay such as QR pairing or frp."
+    const val CLOSED_PORT = "Could not reach this port. The computer may be off or asleep, Paseo may not be running, or a firewall may be blocking the connection."
+    const val NO_ANSWER = "The computer did not respond. It may be off or asleep, or Paseo may not be running."
     private const val UNAUTHORIZED = 401
     private const val FORBIDDEN = 403
 

@@ -1,7 +1,9 @@
 package com.danielealbano.androidremotecontrolmcp.services.skill
 
 import com.danielealbano.androidremotecontrolmcp.services.accessibility.MultiWindowResult
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlin.random.Random
 
 /** What a replay needs from the phone; the Android implementation is [AndroidSkillDevice]. */
@@ -53,6 +55,9 @@ enum class SkillRunStatus {
 
     /** Stopped on purpose for the user: a hand-over step or a payment button. */
     HANDED_OVER,
+
+    /** The user explicitly stopped the replay. */
+    STOPPED,
 
     /** A step could not be done; nothing after it ran. */
     FAILED,
@@ -132,7 +137,9 @@ class SkillRunner(
         val executed = mutableListOf<SkillStep>()
         var app: String? = null
         steps.forEachIndexed { i, step ->
+            currentCoroutineContext().ensureActive()
             if (i > 0) sleep(pause())
+            currentCoroutineContext().ensureActive()
             if (step is SkillStep.Launch) app = step.packageName
             val stop = attempt(step, app, collected)
             if (stop != null) {
@@ -151,11 +158,11 @@ class SkillRunner(
                     executed = executed,
                 )
             }
-            val count = if (step is SkillStep.Collect) "（共 ${collected.size} 条）" else ""
+            val count = if (step is SkillStep.Collect) "(${collected.size} collected)" else ""
             log += "${i + 1}. ${SkillText.describe(step)} ✓$count"
             executed += step
         }
-        val message = if (collected.isEmpty()) "完成" else "完成，收集到 ${collected.size} 条"
+        val message = if (collected.isEmpty()) "Completed" else "Completed; collected ${collected.size} items"
         return SkillRunResult(
             status = SkillRunStatus.DONE,
             skillName = name,
@@ -182,7 +189,7 @@ class SkillRunner(
         } catch (stop: Stop) {
             stop
         } catch (e: IllegalStateException) {
-            Stop(SkillRunStatus.FAILED, e.message ?: "无障碍服务不可用")
+            Stop(SkillRunStatus.FAILED, e.message ?: "Accessibility service is unavailable")
         }
 
     private suspend fun execute(
@@ -198,17 +205,17 @@ class SkillRunner(
             is SkillStep.Type -> type(step, app)
             is SkillStep.Verify -> verify(step)
             is SkillStep.Wait -> waitFor(step.target.withApp(app), HitPurpose.ANY, step.timeoutMs, scroll = false)
-            is SkillStep.Scroll -> device.scroll(step.direction).orFail("滑动失败")
-            SkillStep.Back -> device.back().orFail("返回失败")
-            is SkillStep.HandOver -> throw Stop(SkillRunStatus.HANDED_OVER, step.reason.ifBlank { "这一步交给你来做" })
+            is SkillStep.Scroll -> device.scroll(step.direction).orFail("Scroll failed")
+            SkillStep.Back -> device.back().orFail("Back navigation failed")
+            is SkillStep.HandOver -> throw Stop(SkillRunStatus.HANDED_OVER, step.reason.ifBlank { "This step requires your action" })
         }
     }
 
     private suspend fun launch(step: SkillStep.Launch) {
-        device.launch(step.packageName, step.uri).orFail("打不开应用 ${step.packageName}")
+        device.launch(step.packageName, step.uri).orFail("Could not open app ${step.packageName}")
         val deadline = clock() + timing.launchTimeoutMs
         while (!SelectorMatcher.showsPackage(device.read().windows, step.packageName)) {
-            if (clock() >= deadline) fail("应用 ${step.packageName} 没有出现在屏幕上")
+            if (clock() >= deadline) fail("App ${step.packageName} did not appear on screen")
             sleep(timing.pollMs)
         }
     }
@@ -220,12 +227,12 @@ class SkillRunner(
         if (step.optional && !screenSteps.shows(step.target.withApp(app))) return
         val (hit, snapshot) = waitFor(step.target.withApp(app), HitPurpose.TAP, timing.findTimeoutMs, step.scroll)
         if (PaymentGuard.blocks(hit.label) || PaymentGuard.blocks(SelectorMatcher.labelOf(hit.clickTarget))) {
-            throw Stop(SkillRunStatus.HANDED_OVER, "到了「${hit.label.take(LABEL_MAX)}」这一步，付款要你自己确认")
+            throw Stop(SkillRunStatus.HANDED_OVER, "Reached “${hit.label.take(LABEL_MAX)}”. You must confirm the payment yourself.")
         }
         if (device.click(hit.clickTarget.id, snapshot).isFailure) {
             // Views that ignore accessibility clicks (WebView, touch-only custom views) still take a real touch.
             val b = hit.node.bounds
-            device.tap((b.left + b.right) / 2f, (b.top + b.bottom) / 2f).orFail("点不了「${hit.label.take(LABEL_MAX)}」")
+            device.tap((b.left + b.right) / 2f, (b.top + b.bottom) / 2f).orFail("Could not tap “${hit.label.take(LABEL_MAX)}”")
         }
         // The next step (often a checkpoint) must look at the new screen, not the one just tapped.
         val before = ScreenSignature.of(snapshot.windows)
@@ -243,11 +250,11 @@ class SkillRunner(
                 step.target?.let { SelectorMatcher.find(snapshot.windows, it.withApp(app), HitPurpose.INPUT) }
                     ?: SelectorMatcher.firstInput(snapshot.windows, app).takeIf { step.target == null }
             if (hit != null) {
-                device.setText(hit.node.id, step.text, snapshot).orFail("输入框写不进去")
+                device.setText(hit.node.id, step.text, snapshot).orFail("Could not enter text in the field")
                 return
             }
             stopIfBlocked(snapshot)
-            if (clock() >= deadline) fail("找不到输入框")
+            if (clock() >= deadline) fail("Input field not found")
             sleep(timing.pollMs)
         }
     }
@@ -267,7 +274,7 @@ class SkillRunner(
                 val seen = device.ocrScreen()
                 if (seen != null && SelectorMatcher.squeeze(seen).contains(SelectorMatcher.squeeze(step.text))) return
             }
-            if (now >= deadline) fail("核对没通过：屏幕上没看到「${step.text}」，已停下，后面的步骤都没做")
+            if (now >= deadline) fail("Verification failed: “${step.text}” was not found on screen. The task stopped; no later steps were run.")
             sleep(timing.pollMs)
         }
     }
@@ -293,7 +300,7 @@ class SkillRunner(
                 sinceMove = clock()
                 deadline = maxOf(deadline, sinceMove + timing.scrollAfterMs)
             } else if (now >= deadline) {
-                fail("找不到「${SkillText.describe(selector)}」")
+                fail("Could not find “${SkillText.describe(selector)}”")
             }
             sleep(timing.pollMs)
         }

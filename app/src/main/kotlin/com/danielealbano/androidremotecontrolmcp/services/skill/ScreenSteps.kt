@@ -33,22 +33,22 @@ internal class ScreenSteps(
             val hit = device.ocrLocate(text)
             if (hit != null) {
                 if (PaymentGuard.blocks(hit.read)) {
-                    stop(SkillRunStatus.HANDED_OVER, "到了「${hit.read.take(LABEL_MAX)}」这一步，付款要你自己确认")
+                    stop(SkillRunStatus.HANDED_OVER, "Reached “${hit.read.take(LABEL_MAX)}”. You must confirm the payment yourself.")
                 }
-                if (device.tap(hit.x, hit.y).isFailure) stop(SkillRunStatus.FAILED, "点不了「$text」")
+                if (device.tap(hit.x, hit.y).isFailure) stop(SkillRunStatus.FAILED, "Could not tap “$text”")
                 awaitChange(device, ScreenSignature.of(before.windows), clock() + timing.changeTimeoutMs, clock) {
                     sleep(timing.pollMs)
                 }
                 return
             }
-            if (clock() >= deadline) stop(SkillRunStatus.FAILED, "截图里也没找到「$text」")
+            if (clock() >= deadline) stop(SkillRunStatus.FAILED, "Could not find “$text” in the screenshot either")
             sleep(timing.pollMs)
         }
     }
 
     /** Finds the step's picture on screen; taps it when the step says so, otherwise only checks it is there. */
     suspend fun image(step: SkillStep.Image) {
-        val what = step.label.ifBlank { "这张图" }
+        val what = step.label.ifBlank { "this image" }
         val deadline = clock() + step.timeoutMs
         while (true) {
             val before = device.read()
@@ -56,13 +56,13 @@ internal class ScreenSteps(
             val hit = device.findImage(step)
             if (hit != null) {
                 if (!step.tap) return
-                if (device.tap(hit.x, hit.y).isFailure) stop(SkillRunStatus.FAILED, "点不了图片「$what」")
+                if (device.tap(hit.x, hit.y).isFailure) stop(SkillRunStatus.FAILED, "Could not tap image “$what”")
                 awaitChange(device, ScreenSignature.of(before.windows), clock() + timing.changeTimeoutMs, clock) {
                     sleep(timing.pollMs)
                 }
                 return
             }
-            if (clock() >= deadline) stop(SkillRunStatus.FAILED, "屏幕上没找到图片「$what」")
+            if (clock() >= deadline) stop(SkillRunStatus.FAILED, "Image “$what” was not found on screen")
             sleep(timing.pollMs)
         }
     }
@@ -93,7 +93,7 @@ internal class ScreenSteps(
             val ended = step.endTexts.any { SelectorMatcher.screenShows(snapshot.windows, it) }
             val exhausted = idle >= IDLE_SCREENS || scrolls >= step.maxScrolls
             if (ended || exhausted || into.size >= step.maxItems) return
-            if (device.scroll(SkillScrollDirection.DOWN).isFailure) stop(SkillRunStatus.FAILED, "滑动失败")
+            if (device.scroll(SkillScrollDirection.DOWN).isFailure) stop(SkillRunStatus.FAILED, "Scroll failed")
             scrolls++
             // A person reading a list does not scroll at a fixed beat; apps' risk checks notice one.
             sleep(step.pauseMs + random.nextLong(0, step.pauseMs / 2 + 1))

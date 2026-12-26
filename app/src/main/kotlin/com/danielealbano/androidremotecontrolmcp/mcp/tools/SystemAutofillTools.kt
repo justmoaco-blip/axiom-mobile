@@ -17,7 +17,7 @@ import javax.inject.Inject
 
 /**
  * Hands an input field to the phone's own password vault, i.e. the system autofill service
- * the user enabled (ColorOS 密码保险箱, MIUI 密码管理, Google Password Manager, …).
+ * the user enabled (ColorOS Password Vault, MIUI 密码管理, Google Password Manager, …).
  *
  * The agent only picks the field; focusing an autofillable field makes the Android autofill
  * framework ask that vault for suggestions. Picking the entry, the fingerprint check and the

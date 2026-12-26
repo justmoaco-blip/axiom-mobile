@@ -111,7 +111,7 @@ class AgentRunner
                     ?.notebook
                     .orEmpty()
             if (status == RunStatus.DONE || kept.isEmpty()) return result
-            return result + "\n\n已经记下的：\n" + kept.joinToString("\n") { "· $it" }
+            return result + "\n\nAlready noted:\n" + kept.joinToString("\n") { "· $it" }
         }
 
         private suspend fun work(
@@ -145,7 +145,7 @@ class AgentRunner
             }
             if (failure != null) Log.w(TAG, "task failed: ${failure.javaClass.simpleName}")
             // The error's own words are not kept: they can quote what a service or a file said.
-            return worked.getOrNull() ?: AgentOutcome(RunStatus.FAILED, "出错了，这次没有做成")
+            return worked.getOrNull() ?: AgentOutcome(RunStatus.FAILED, "An error occurred. This task could not be completed.")
         }
 
         private fun events(id: String) =
@@ -169,10 +169,10 @@ class AgentRunner
             }
 
         /** The user pressed stop. */
-        fun stop() = interrupt(RunStatus.STOPPED, "你停止了这次操作")
+        fun stop() = interrupt(RunStatus.STOPPED, "You stopped this task.")
 
         /** The user wants to carry on by hand from where the agent is. */
-        fun takeOver() = interrupt(RunStatus.HANDED_OVER, "已经交给你，接下来由你操作")
+        fun takeOver() = interrupt(RunStatus.HANDED_OVER, "Handed over to you. You can continue from here.")
 
         @Synchronized
         private fun interrupt(

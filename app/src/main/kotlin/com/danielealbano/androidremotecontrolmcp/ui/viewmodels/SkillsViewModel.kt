@@ -100,6 +100,8 @@ class SkillsViewModel
 
         fun run(name: String) = coordinator.start(name)
 
+        fun stop() = coordinator.cancelCurrent()
+
         /** Applies [change] to the draft being edited; no-op when there is none. */
         internal fun updateDraft(change: (Skill) -> Skill) {
             draft.value?.let { recorder.setDraft(change(it)) }
@@ -136,5 +138,5 @@ fun SkillsViewModel.addVerifyAfter(
 
 fun SkillsViewModel.addHandOverAtEnd() =
     updateDraft { d ->
-        d.copy(steps = d.steps + SkillStep.HandOver("到这里交给你确认"))
+        d.copy(steps = d.steps + SkillStep.HandOver("Hand this step over to you for confirmation"))
     }

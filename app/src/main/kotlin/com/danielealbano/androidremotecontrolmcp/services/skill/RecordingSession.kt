@@ -116,7 +116,7 @@ class ManualRecording
 
         /** "录制的操作 09-29 10:30", with a counter when that minute is taken. */
         private fun freeName(): String {
-            val base = "录制的操作 " + SimpleDateFormat("MM-dd HH:mm", Locale.ROOT).format(Date())
+            val base = "Recorded task " + SimpleDateFormat("MM-dd HH:mm", Locale.ROOT).format(Date())
             var name = base
             var n = 2
             while (repository.find(name) != null) name = "$base ($n)".also { n++ }

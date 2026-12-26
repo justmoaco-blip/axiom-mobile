@@ -181,18 +181,18 @@ class MainViewModel
             _portInput.value = portString
 
             if (portString.isBlank()) {
-                _portError.value = "请填写端口"
+                _portError.value = "Enter a port"
                 return
             }
 
             val port = portString.toIntOrNull()
             if (port == null) {
-                _portError.value = "端口必须是数字"
+                _portError.value = "Port must be a number"
                 return
             }
 
             if (port < ServerConfig.MIN_PORT || port > ServerConfig.MAX_PORT) {
-                _portError.value = "端口必须在 ${ServerConfig.MIN_PORT} 到 ${ServerConfig.MAX_PORT} 之间"
+                _portError.value = "Port must be between ${ServerConfig.MIN_PORT} and ${ServerConfig.MAX_PORT}"
                 return
             }
 
@@ -352,7 +352,7 @@ class MainViewModel
                     refreshStorageLocations()
                 } catch (e: Exception) {
                     Logger.e(TAG, "Failed to add storage location", e)
-                    _storageError.tryEmit("添加存储位置失败：${e.message}")
+                    _storageError.tryEmit("Could not add storage location: ${e.message}")
                 }
             }
         }
@@ -365,7 +365,7 @@ class MainViewModel
                     refreshStorageLocations()
                 } catch (e: Exception) {
                     Logger.e(TAG, "Failed to remove storage location $locationId", e)
-                    _storageError.tryEmit("移除存储位置失败：${e.message}")
+                    _storageError.tryEmit("Could not remove storage location: ${e.message}")
                 }
             }
         }
@@ -381,7 +381,7 @@ class MainViewModel
                     refreshStorageLocations()
                 } catch (e: Exception) {
                     Logger.e(TAG, "Failed to update description for $locationId", e)
-                    _storageError.tryEmit("修改说明失败：${e.message}")
+                    _storageError.tryEmit("Could not update description: ${e.message}")
                 }
             }
         }
@@ -402,7 +402,7 @@ class MainViewModel
                 } catch (e: Exception) {
                     Logger.e(TAG, "Failed to update allowWrite for $locationId", e)
                     refreshStorageLocations()
-                    _storageError.tryEmit("修改写入权限失败：${e.message}")
+                    _storageError.tryEmit("Could not update write permission: ${e.message}")
                 }
             }
         }
@@ -423,7 +423,7 @@ class MainViewModel
                 } catch (e: Exception) {
                     Logger.e(TAG, "Failed to update allowDelete for $locationId", e)
                     refreshStorageLocations()
-                    _storageError.tryEmit("修改删除权限失败：${e.message}")
+                    _storageError.tryEmit("Could not update delete permission: ${e.message}")
                 }
             }
         }
@@ -435,13 +435,13 @@ class MainViewModel
             _fileSizeLimitInput.value = limitString
 
             if (limitString.isBlank()) {
-                _fileSizeLimitError.value = "请填写文件大小上限"
+                _fileSizeLimitError.value = "Enter the maximum file size"
                 return
             }
 
             val limit = limitString.toIntOrNull()
             if (limit == null) {
-                _fileSizeLimitError.value = "必须是数字"
+                _fileSizeLimitError.value = "Must be a number"
                 return
             }
 
@@ -462,13 +462,13 @@ class MainViewModel
             _downloadTimeoutInput.value = timeoutString
 
             if (timeoutString.isBlank()) {
-                _downloadTimeoutError.value = "请填写下载超时"
+                _downloadTimeoutError.value = "Enter the download timeout"
                 return
             }
 
             val timeout = timeoutString.toIntOrNull()
             if (timeout == null) {
-                _downloadTimeoutError.value = "必须是数字"
+                _downloadTimeoutError.value = "Must be a number"
                 return
             }
 

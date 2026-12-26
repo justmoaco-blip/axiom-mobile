@@ -16,57 +16,55 @@ data class IdeaCategory(
  * only offered when that app is installed, so a tap never leads to a dead end.
  */
 object IdeaCatalog {
-    private const val MEITUAN = "com.sankuai.meituan"
-    private const val TAOBAO = "com.taobao.taobao"
-    private const val XIANYU = "com.taobao.idlefish"
-    private const val KFC = "com.yek.android.kfc.activitys"
-    private const val MCDONALDS = "com.mcdonalds.gma.cn"
+    private const val CHROME = "com.android.chrome"
+    private const val WHATSAPP = "com.whatsapp"
+    private const val MAPS = "com.google.android.apps.maps"
 
     val categories: List<IdeaCategory> =
         listOf(
             IdeaCategory(
-                title = "外卖美食",
+                title = "Food & local services",
                 ideas =
                     listOf(
-                        Idea("打开美团，帮我找附近评分高的外卖", MEITUAN),
-                        Idea("打开美团，搜索附近的奶茶", MEITUAN),
-                        Idea("打开美团，查看我的外卖订单", MEITUAN),
+                        Idea("Search Chrome for food delivery options near me", CHROME),
+                        Idea("Find restaurants near me in Maps", MAPS),
+                        Idea("Search for a nearby pharmacy", CHROME),
                     ),
             ),
             IdeaCategory(
-                title = "快餐点单",
+                title = "Shopping",
                 ideas =
                     listOf(
-                        Idea("打开肯德基，看看今天有什么优惠", KFC),
-                        Idea("打开肯德基，帮我找最近的门店", KFC),
-                        Idea("打开麦当劳，看看有什么套餐", MCDONALDS),
+                        Idea("Search for a budget smartphone under ₦100,000", CHROME),
+                        Idea("Compare prices for a 64 GB memory card", CHROME),
+                        Idea("Draft a WhatsApp message to a seller", WHATSAPP),
                     ),
             ),
             IdeaCategory(
-                title = "网上购物",
+                title = "Study & learning",
                 ideas =
                     listOf(
-                        Idea("打开淘宝，搜索老人手机支架", TAOBAO),
-                        Idea("打开淘宝，查看我的物流", TAOBAO),
-                        Idea("打开淘宝购物车", TAOBAO),
+                        Idea("Search for JAMB 2027 Physics past questions", CHROME),
+                        Idea("Find a clear explanation of vectors and scalars", CHROME),
+                        Idea("Open my notes and find my study plan"),
                     ),
             ),
             IdeaCategory(
-                title = "闲置二手",
+                title = "Communication",
                 ideas =
                     listOf(
-                        Idea("打开闲鱼，搜索二手轮椅", XIANYU),
-                        Idea("打开闲鱼，看看我的消息", XIANYU),
+                        Idea("Draft a polite WhatsApp reply to a contact", WHATSAPP),
+                        Idea("Find an unread message in WhatsApp", WHATSAPP),
                     ),
             ),
             IdeaCategory(
-                title = "手机操作",
+                title = "Phone controls",
                 ideas =
                     listOf(
-                        Idea("打开相机，用后置摄像头拍张照"),
-                        Idea("打开图库，看看最近的照片"),
-                        Idea("打开设置，把屏幕亮度调高一点"),
-                        Idea("打开设置里的 WLAN"),
+                        Idea("Open Camera and take a photo"),
+                        Idea("Open Photos and show my recent pictures"),
+                        Idea("Open Settings and increase screen brightness"),
+                        Idea("Open Wi-Fi settings"),
                     ),
             ),
         )

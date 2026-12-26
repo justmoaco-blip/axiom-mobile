@@ -241,9 +241,9 @@ class PaseoSession(
     companion object {
         private const val BEAT_TIMEOUT_MS = 10_000L
         private const val PICTURE_MIME = "image/jpeg"
-        const val NOT_CONNECTED = "还没连上这台电脑"
-        const val NO_ANSWER = "电脑没有回应这个请求"
-        const val ANOTHER_COMPUTER = "这个地址上现在是另一台电脑，不是当初绑定的那台。"
+        const val NOT_CONNECTED = "Not connected to this computer yet"
+        const val NO_ANSWER = "The computer did not respond to this request"
+        const val ANOTHER_COMPUTER = "A different computer is responding at this address. It is not the computer originally paired."
     }
 }
 

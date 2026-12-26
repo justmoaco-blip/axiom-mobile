@@ -105,8 +105,8 @@ class VaultApprovalActivity : ComponentActivity() {
         val prompt =
             BiometricPrompt
                 .Builder(this)
-                .setTitle("确认填写「${request.slotLabel}」")
-                .setSubtitle("填入 ${request.appLabel}")
+                .setTitle("Confirm filling “${request.slotLabel}”")
+                .setSubtitle("Fill in ${request.appLabel}")
         if (ApiLevel.atLeast(Build.VERSION_CODES.R)) {
             prompt.setAllowedAuthenticators(Authenticators.BIOMETRIC_STRONG or Authenticators.DEVICE_CREDENTIAL)
         } else {
@@ -163,16 +163,16 @@ private fun ApprovalCard(
                 modifier = Modifier.padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text("助手想填写你的私人信息", style = MaterialTheme.typography.titleLarge)
+                Text("AXIOM wants to fill your private information", style = MaterialTheme.typography.titleLarge)
                 Text(
-                    "把「${request.slotLabel}」填入「${request.appLabel}」的输入框。" +
-                        "内容由手机直接填写，助手看不到具体内容。",
+                    "Fill “${request.slotLabel}” into the input field in “${request.appLabel}”." +
+                        "The phone enters the value directly. AXIOM cannot see the actual content.",
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 Text(request.packageName, style = MaterialTheme.typography.bodySmall)
                 if (request.sensitive) {
                     Text(
-                        "这是敏感信息，每次填写都需要你确认。",
+                        "This is sensitive information. You must confirm every autofill.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -182,17 +182,17 @@ private fun ApprovalCard(
                         Checkbox(
                             checked = remember,
                             onCheckedChange = { remember = it },
-                            modifier = Modifier.semantics { contentDescription = "以后在此应用直接填写" },
+                            modifier = Modifier.semantics { contentDescription = "Allow direct autofill in this app in the future" },
                         )
-                        Text("以后在这个应用里直接填写", style = MaterialTheme.typography.bodyMedium)
+                        Text("Allow direct autofill in this app in the future", style = MaterialTheme.typography.bodyMedium)
                     }
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
                 ) {
-                    OutlinedButton(onClick = onDeny) { Text("拒绝") }
-                    Button(onClick = { onAllow(remember) }) { Text("允许") }
+                    OutlinedButton(onClick = onDeny) { Text("Deny") }
+                    Button(onClick = { onAllow(remember) }) { Text("Allow") }
                 }
             }
         }

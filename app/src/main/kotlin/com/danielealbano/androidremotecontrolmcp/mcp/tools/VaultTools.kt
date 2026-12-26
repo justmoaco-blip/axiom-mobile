@@ -157,7 +157,7 @@ class VaultTools
             val refusal =
                 when (decision) {
                     is FillDecision.Deny -> {
-                        record(slot, pkg, "拒绝：${decision.reason}")
+                        record(slot, pkg, "Denied: ${decision.reason}")
                         "Vault fill refused: ${decision.reason}"
                     }
 
@@ -204,7 +204,7 @@ class VaultTools
             val selfPackage = accessibilityServiceProvider.getContext()?.packageName.orEmpty()
             val allowed = VaultPolicy.decide(slot, now, selfPackage, approvedForPackage = true) !is FillDecision.Deny
             if (!allowed || now.packageName != before.packageName || now.password != before.password) {
-                record(slot, now.packageName.orEmpty(), "审批后输入框已变化，未填写")
+                record(slot, now.packageName.orEmpty(), "The input field changed after approval; nothing was filled.")
                 throw McpToolException.ActionFailed("The input field changed after approval; nothing was written")
             }
             return windows
@@ -219,7 +219,7 @@ class VaultTools
             val context = accessibilityServiceProvider.getContext()
             val answer = approvals.request(slot.label, pkg, appLabel(context, pkg), slot.sensitive, rememberable)
             if (!answer.approved) {
-                record(slot, pkg, "用户未同意")
+                record(slot, pkg, "User did not approve")
                 return "The user did not approve filling '${slot.label}'"
             }
             if (answer.remember && rememberable) repository.rememberApproval(slot.id, pkg)
@@ -235,7 +235,7 @@ class VaultTools
             val value = repository.reveal(slot.id)?.value
             // The executor's error text is never forwarded: keep failures generic.
             val ok = value != null && actionExecutor.setTextOnNode(nodeId, value, windows).isSuccess
-            record(slot, pkg, if (ok) "已填写" else "填写失败")
+            record(slot, pkg, if (ok) "Filled" else "Fill failed")
             if (!ok) throw McpToolException.ActionFailed("Could not write '${slot.label}' into node '$nodeId'")
         }
 

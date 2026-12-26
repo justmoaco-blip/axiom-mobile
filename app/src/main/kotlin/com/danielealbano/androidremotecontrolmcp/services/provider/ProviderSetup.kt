@@ -170,10 +170,10 @@ object ProviderSetupLogic {
                 ?.get(1)
                 ?.toIntOrNull()
         return when (code) {
-            null -> "连不上服务商，检查一下网络或地址"
-            HTTP_UNAUTHORIZED, HTTP_FORBIDDEN -> "密钥不对或已经失效（HTTP $code）"
-            HTTP_NOT_FOUND -> "这个地址找不到模型列表，检查一下地址（HTTP $code）"
-            else -> "服务商返回了错误（HTTP $code），可以稍后再试"
+            null -> "Could not connect to the provider. Check the network or API URL."
+            HTTP_UNAUTHORIZED, HTTP_FORBIDDEN -> "The API key is incorrect or has expired (HTTP $code)."
+            HTTP_NOT_FOUND -> "No model list was found at this URL. Check the address (HTTP $code)."
+            else -> "The provider returned an error (HTTP $code). Try again later."
         }
     }
 

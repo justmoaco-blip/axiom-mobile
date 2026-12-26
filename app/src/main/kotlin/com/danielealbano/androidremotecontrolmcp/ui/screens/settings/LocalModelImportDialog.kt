@@ -48,7 +48,7 @@ import kotlinx.coroutines.launch
 
 /**
  * 新增本机模型: pick where to download from, paste a link, and the repository's GGUF files are
- * listed by themselves with the suggested one ticked; "下载" adds it and starts fetching.
+ * listed by themselves with the suggested one ticked; "Download" adds it and starts fetching.
  */
 @Composable
 internal fun LocalModelImportDialog(
@@ -59,7 +59,7 @@ internal fun LocalModelImportDialog(
     val plan = ui.plan
     AlertDialog(
         onDismissRequest = viewModel::close,
-        title = { Text("新增本机模型") },
+        title = { Text("Add on-device model") },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -76,16 +76,16 @@ internal fun LocalModelImportDialog(
                     viewModel.close()
                 },
                 enabled = plan != null && !ui.tooBig && !ui.readingHeader,
-            ) { Text("下载") }
+            ) { Text("Download") }
         },
-        dismissButton = { TextButton(onClick = viewModel::close) { Text("取消") } },
+        dismissButton = { TextButton(onClick = viewModel::close) { Text("Cancel") } },
     )
 }
 
 /** First step: the three places models come from, with what each is good for. */
 @Composable
 private fun HubPicker(onPick: (ModelHub) -> Unit) {
-    Text("从哪里下载模型？", style = MaterialTheme.typography.bodyLarge)
+    Text("Where should the model be downloaded from?", style = MaterialTheme.typography.bodyLarge)
     ModelHub.entries.forEach { hub ->
         Surface(
             onClick = { onPick(hub) },
@@ -118,12 +118,12 @@ private fun LinkStep(
     }
     LinkField(ui.link, viewModel::editLink)
     Text(
-        "打开模型页面，复制地址栏的链接粘贴进来；也可以只写「作者/仓库名」。",
+        "Open the model page and paste its URL here, or enter only the owner/repository name.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     if (ui.link.isBlank()) {
-        TextButton(onClick = { viewModel.editLink(hub.exampleRepo) }) { Text("试试智谱 GLM-Edge 4B（2.3 GB）") }
+        TextButton(onClick = { viewModel.editLink(hub.exampleRepo) }) { Text("Try Zhipu GLM-Edge 4B (2.3 GB)") }
     }
     ListingStatus(ui, viewModel)
 }
@@ -142,7 +142,7 @@ private fun LinkField(
             field.typed(it, it)
             onChange(it)
         },
-        label = { Text("模型链接") },
+        label = { Text("Model URL") },
         placeholder = { Text("https://…") },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
@@ -160,7 +160,7 @@ private fun LinkField(
                         ?.takeIf { it.isNotEmpty() }
                         ?.let(onChange)
                 }
-            }) { Icon(Icons.Default.ContentPaste, contentDescription = "粘贴链接") }
+            }) { Icon(Icons.Default.ContentPaste, contentDescription = "Paste link") }
         },
         modifier = Modifier.fillMaxWidth(),
     )
@@ -177,7 +177,7 @@ private fun ListingStatus(
         }
 
         RepoListing.Loading -> {
-            Waiting("正在读取文件列表…")
+            Waiting("Reading file list…")
         }
 
         is RepoListing.Failed -> {
@@ -190,7 +190,7 @@ private fun ListingStatus(
             RepoFiles.preferredProjector(listing.models.projectors)?.let { projector ->
                 VisionRow(projector, ui.vision, viewModel::setVision)
             }
-            Text("换一个版本（越大越准，也越慢、越占内存）", style = MaterialTheme.typography.labelLarge)
+            Text("Choose another variant (larger models may be more accurate but slower and use more memory)", style = MaterialTheme.typography.labelLarge)
             val suggested = RepoFiles.preferred(listing.models.weights)
             listing.models.weights.forEach { file ->
                 WeightsRow(file, file == ui.weights, file == suggested, onPick = { viewModel.chooseWeights(file) })
@@ -225,7 +225,7 @@ private fun WeightsRow(
         RadioButton(selected = selected, onClick = null)
         Column(Modifier.padding(start = 8.dp)) {
             val label = RepoFiles.quantOf(file.path) ?: file.fileName
-            Text(if (suggested) "$label · 推荐" else label, style = MaterialTheme.typography.bodyLarge)
+            Text(if (suggested) "$label · Recommended" else label, style = MaterialTheme.typography.bodyLarge)
             Text(
                 "${gb(file.bytes)} GB · ${file.fileName}",
                 style = MaterialTheme.typography.bodySmall,
@@ -250,9 +250,9 @@ private fun VisionRow(
                 .toggleable(value = on, onValueChange = onChange, role = Role.Switch),
     ) {
         Column(Modifier.weight(1f)) {
-            Text("同时下载看图模块", style = MaterialTheme.typography.bodyLarge)
+            Text("Also download the image module", style = MaterialTheme.typography.bodyLarge)
             Text(
-                "能看懂聊天里的图片，多 ${mb(projector.bytes)} MB",
+                "Enables image understanding in chats; adds ${mb(projector.bytes)} MB",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -271,20 +271,20 @@ private fun PlanSummary(ui: ModelImportUi) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("将下载「${plan.name}」", style = MaterialTheme.typography.titleMedium)
+            Text("Ready to download “${plan.name}”", style = MaterialTheme.typography.titleMedium)
             if (ui.readingHeader) {
-                Waiting("正在读取模型参数…")
+                Waiting("Reading model details…")
             } else {
-                val guessed = if (ui.header?.contextLength == null) "（估计）" else ""
-                val memory = "运行需约 ${gb(plan.ramBytes)} GB 内存"
+                val guessed = if (ui.header?.contextLength == null) "(estimated)" else ""
+                val memory = "Estimated RAM required: ${gb(plan.ramBytes)} GB"
                 Text(
-                    "共 ${gb(plan.downloadBytes)} GB · 上下文 ${plan.contextSize}$guessed · $memory",
+                    "Download: ${gb(plan.downloadBytes)} GB · Context: ${plan.contextSize}$guessed · $memory",
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
             if (ui.tooBig) {
                 Text(
-                    "这台手机只有 ${gb(ui.totalMemory)} GB 内存，运行不了。换一个小一点的版本。",
+                    "This phone has only ${gb(ui.totalMemory)} GB RAM and cannot run this model. Choose a smaller variant.",
                     color = MaterialTheme.colorScheme.error,
                 )
             }

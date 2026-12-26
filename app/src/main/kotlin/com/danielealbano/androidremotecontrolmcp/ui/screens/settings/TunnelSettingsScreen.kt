@@ -284,9 +284,9 @@ private fun NgrokConfigFields(
                             },
                         contentDescription =
                             if (showAuthtoken) {
-                                "隐藏授权令牌"
+                                "Hide access token"
                             } else {
-                                "显示授权令牌"
+                                "Show access token"
                             },
                     )
                 }

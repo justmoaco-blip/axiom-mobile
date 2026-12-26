@@ -161,6 +161,6 @@ open class MemoryLibrary(
     }
 
     companion object {
-        const val NOTHING_TO_MERGE = "没有选中要合并的记忆"
+        const val NOTHING_TO_MERGE = "No memories selected to merge"
     }
 }

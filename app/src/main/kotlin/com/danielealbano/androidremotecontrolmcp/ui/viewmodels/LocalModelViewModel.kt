@@ -80,7 +80,7 @@ class LocalModelViewModel
         fun download(spec: LocalModelSpec) {
             downloads.compute(spec.id) { _, running ->
                 running?.takeIf { it.isActive } ?: viewModelScope.launch(io) {
-                    files.download(spec).onFailure { e -> notify(e.message ?: "下载失败") }
+                    files.download(spec).onFailure { e -> notify(e.message ?: "Download failed") }
                     refresh.update { it + 1 }
                 }
             }
@@ -93,8 +93,8 @@ class LocalModelViewModel
                     .onSuccess { added ->
                         refresh.update { it + 1 }
                         download(added)
-                        notify("开始下载「${added.name}」")
-                    }.onFailure { e -> notify(e.message ?: "添加失败") }
+                        notify("Started downloading “${added.name}”")
+                    }.onFailure { e -> notify(e.message ?: "Add failed") }
             }
         }
 
@@ -116,7 +116,7 @@ class LocalModelViewModel
 
         /** One tap: load the model and serve it; the notice says why when it cannot. */
         fun start(spec: LocalModelSpec) {
-            viewModelScope.launch(io) { server.start(spec)?.let { notify(it) } ?: notify("「${spec.name}」已就绪") }
+            viewModelScope.launch(io) { server.start(spec)?.let { notify(it) } ?: notify("“${spec.name}” is ready") }
         }
 
         fun stop() {
@@ -134,7 +134,7 @@ class LocalModelViewModel
                     settings.updateAssistantModel(choice)
                 }
                 refreshActive()
-                notify("「${_ui.value.activeName}」改用「${spec.name}」")
+                notify("Switched “${_ui.value.activeName}” to “${spec.name}”")
             }
         }
 

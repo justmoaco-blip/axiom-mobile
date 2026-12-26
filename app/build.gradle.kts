@@ -212,6 +212,10 @@ android {
         versionName = versionNameProp
     }
 
+    androidResources {
+        noCompress += "gguf"
+    }
+
     // Distribution flavors: `gms` (full app, GitHub/Play) and `foss` (F-Droid, no Google Play Services).
     // Release applicationId is identical for both flavors; debug builds get a per-flavor suffix (set via the
     // variant API in androidComponents below) so gms/foss debug builds can be installed side-by-side.
@@ -410,6 +414,7 @@ dependencies {
     // Voice calls: on-device text-to-speech (sherpa-onnx, VITS/Kokoro/Matcha). Published on GitHub
     // releases only, so the AAR is vendored: https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.13.8
     implementation(files("libs/sherpa-onnx-1.13.8.aar"))
+    implementation(libs.commons.compress)
 
     // Kotlinx
     implementation(libs.kotlinx.serialization.json)

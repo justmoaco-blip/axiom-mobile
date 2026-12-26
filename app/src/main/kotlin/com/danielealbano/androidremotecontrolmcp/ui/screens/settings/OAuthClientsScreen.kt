@@ -128,7 +128,7 @@ private fun ClientRow(
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = client.clientName ?: hostOf(client.redirectUris.firstOrNull()) ?: "未知",
+                text = client.clientName ?: hostOf(client.redirectUris.firstOrNull()) ?: "Unknown",
                 style = MaterialTheme.typography.bodyLarge,
             )
             Text(

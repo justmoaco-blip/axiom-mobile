@@ -5,6 +5,7 @@ import com.danielealbano.androidremotecontrolmcp.data.repository.AssistSettingsR
 import com.danielealbano.androidremotecontrolmcp.di.IoDispatcher
 import com.danielealbano.androidremotecontrolmcp.services.chat.ChatBackend
 import com.danielealbano.androidremotecontrolmcp.services.speech.LocalSttModel
+import com.danielealbano.androidremotecontrolmcp.services.skill.ScreenTextReader
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import javax.inject.Inject
@@ -18,7 +19,8 @@ class CallSessionFactory
         private val tts: TtsEngine,
         private val settings: AssistSettingsRepository,
         private val localStt: LocalSttModel,
+        private val screenText: ScreenTextReader,
         @param:IoDispatcher private val io: CoroutineDispatcher,
     ) {
-        fun create(): CallSession = CallSession(context, backend, tts, settings, localStt, io)
+        fun create(): CallSession = CallSession(context, backend, tts, settings, localStt, screenText, io)
     }

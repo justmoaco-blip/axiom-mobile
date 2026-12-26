@@ -44,7 +44,7 @@ class SkillRecordingUi(
 
     private fun stop() {
         scope.launch {
-            if (!manual.stop()) toast("没有录到能重放的操作")
+            if (!manual.stop()) toast("No replayable actions were recorded")
         }
     }
 
@@ -58,7 +58,7 @@ class SkillRecordingUi(
             val shot = softCopy(screenshot())
             if (shot == null) {
                 restore(wasPaused)
-                toast("截不了屏")
+                toast("Could not capture the screen")
                 return@launch
             }
             val texts = withContext(Dispatchers.IO) { ocr.locate(shot) }.orEmpty()
@@ -67,7 +67,7 @@ class SkillRecordingUi(
             if (boxes.isEmpty()) {
                 shot.recycle()
                 restore(wasPaused)
-                toast("这一屏没认出文字或图片")
+                toast("No text or images were recognised on this screen")
                 return@launch
             }
             val callbacks =

@@ -78,7 +78,7 @@ data class ProviderUiState(
     val notice: String? = null,
 )
 
-/** 设置 → 服务商: the language-model services every contact can pick a model from. */
+/** Settings → Providers: the language-model services every contact can pick a model from. */
 @HiltViewModel
 class ProviderViewModel
     @Inject
@@ -140,11 +140,11 @@ class ProviderViewModel
                                         models = models.joinToString(", ") { it.id },
                                         contexts = models.reportedContexts(),
                                     ),
-                                notice = "已拉取 ${models.size} 个对话模型",
+                                notice = "Fetched ${models.size} chat models",
                             )
                         }
                     },
-                    onFailure = { e -> _ui.update { it.copy(fetching = false, notice = e.message ?: "拉取失败") } },
+                    onFailure = { e -> _ui.update { it.copy(fetching = false, notice = e.message ?: "Failed to fetch models") } },
                 )
             }
         }

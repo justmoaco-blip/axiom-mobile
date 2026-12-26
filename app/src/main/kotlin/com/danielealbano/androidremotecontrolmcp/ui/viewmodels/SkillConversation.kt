@@ -70,7 +70,7 @@ internal class SkillConversation(
     ) {
         val saved =
             repository.save(changed, replace = true, previousName = oldName).getOrElse { e ->
-                ui.update { it.copy(error = "没改成：${e.message}") }
+                ui.update { it.copy(error = "Could not update the skill: ${e.message}") }
                 return
             }
         val state = ui.value

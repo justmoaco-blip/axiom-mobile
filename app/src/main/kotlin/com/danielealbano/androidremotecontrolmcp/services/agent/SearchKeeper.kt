@@ -27,7 +27,7 @@ internal class SearchKeeper(
         val under = Paths.clean(move.under).ifEmpty { tree.here }
         val added = tree.plan(under, move.names)
         if (added.isEmpty()) return "Nothing was added: give explore a list of names."
-        events.step(AgentStep("待看 ${added.size} 处：" + move.names.joinToString("、").take(LABEL_CHARS)))
+        events.step(AgentStep("Places to inspect: ${added.size} — " + move.names.joinToString("、").take(LABEL_CHARS)))
         val told = "Added to the map. Open them in the order you like; after each, come back with goto."
         return told + warning(under).orEmpty()
     }
@@ -41,7 +41,7 @@ internal class SearchKeeper(
             if (tree.write(at, move.text)) {
                 events.step(
                     AgentStep(
-                        "记下：" +
+                        "Noted: " +
                             move.text
                                 .trim()
                                 .replace('\n', ' ')
@@ -77,7 +77,7 @@ internal class SearchKeeper(
                 events.noted("[$place] $what")
             }
         }
-        if (kept > 0) events.step(AgentStep("记下 $kept 样：" + items.keys.joinToString("、").take(LABEL_CHARS)))
+        if (kept > 0) events.step(AgentStep("Recorded $kept items: " + items.keys.joinToString("、").take(LABEL_CHARS)))
         return kept
     }
 
@@ -97,7 +97,7 @@ internal class SearchKeeper(
 
             else -> {
                 tree.settle(place.path, reason)
-                val verb = if (place.visited) "看完" else "不看"
+                val verb = if (place.visited) "Reviewed" else "Skipped"
                 events.step(AgentStep("$verb「${place.name}」：${reason.take(LABEL_CHARS)}"))
                 "Closed \"${place.path}\"."
             }
@@ -118,7 +118,7 @@ internal class SearchKeeper(
         val place = tree.views().firstOrNull { it.here && it.closed == null && !it.end }
         val why = place?.let { ListEnds.why(it, before, after, scrolled) } ?: return ""
         tree.settle(place.path, reason = null)
-        events.step(AgentStep("「${place.name}」到底了"))
+        events.step(AgentStep("Reached the end of “${place.name}”"))
         return "\n\nHarness: $why, so \"${place.path}\" counts as seen to its end."
     }
 
@@ -148,7 +148,7 @@ internal class SearchKeeper(
         val open = SearchProgress.unsettled(tree.views())
         if (!ok || sentBack || open.isEmpty()) return null
         sentBack = true
-        events.step(AgentStep("还有 ${open.size} 处没有结论，先不结束", ok = false))
+        events.step(AgentStep("${open.size} places remain unresolved. Do not claim the task is complete.", ok = false))
         return "Not finished: these places on your map have no outcome yet:\n" +
             open.joinToString("\n") { "- $it" } +
             "\nOpen them, or close each with why it does not matter. If you must stop anyway, reply done " +

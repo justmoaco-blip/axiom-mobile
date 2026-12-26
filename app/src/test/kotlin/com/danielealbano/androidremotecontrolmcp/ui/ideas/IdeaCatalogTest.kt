@@ -20,8 +20,8 @@ class IdeaCatalogTest {
 
     @Test
     fun `ideas needing a missing app are hidden and empty categories dropped`() {
-        val onlyMeituan = IdeaCatalog.available { it == "com.sankuai.meituan" }
-        assertEquals(listOf("外卖美食", "手机操作"), onlyMeituan.map { it.title })
+        val onlyChrome = IdeaCatalog.available { it == "com.android.chrome" }
+        assertEquals(listOf("Food & local services", "Shopping", "Study & learning", "Phone controls"), onlyChrome.map { it.title })
     }
 
     @Test

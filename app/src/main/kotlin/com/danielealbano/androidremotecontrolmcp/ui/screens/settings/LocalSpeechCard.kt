@@ -56,7 +56,7 @@ class LocalSpeechViewModel
             _ui.update { it.copy(progress = 0f, error = null) }
             viewModelScope.launch(ioDispatcher) {
                 val result = model.download { part -> _ui.update { it.copy(progress = part) } }
-                val failure = result.exceptionOrNull()?.let { it.message ?: "下载失败" }
+                val failure = result.exceptionOrNull()?.let { it.message ?: "Download failed" }
                 _ui.update { LocalSpeechUiState(installed = model.installed(), error = failure) }
             }
         }

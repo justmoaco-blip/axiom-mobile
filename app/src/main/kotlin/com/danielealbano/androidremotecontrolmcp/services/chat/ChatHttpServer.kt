@@ -87,7 +87,7 @@ class ChatHttpServer(
         if (code == 124 || err.trim() == "su timeout") {
             return json(
                 Response.Status.INTERNAL_ERROR,
-                errorJson("wake su timeout: Magisk su 或 local_wake.sh 卡住（常见于 am force-stop）"),
+                errorJson("Wake helper timed out: Magisk su or local_wake.sh may be stuck (often after am force-stop)."),
             )
         }
         if (code != 0 || wakeId.isNullOrBlank() || !combined.contains("LAUNCHED")) {

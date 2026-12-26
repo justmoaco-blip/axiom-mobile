@@ -62,7 +62,7 @@ data class ContactUiState(
 
 /**
  * The contact page for the active conversation: who it is (editable), which model it talks
- * through (from 设置 → 服务商) and the memory files fed into its prompt.
+ * through (from Settings → Providers) and the memory files fed into its prompt.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -154,7 +154,7 @@ class ContactViewModel
                         val kept = runCatching { memory.add(owner, doc.name, doc.mime, read.text, read.ocr) }
                         _ui.update { it.copy(reading = false, notice = kept.exceptionOrNull()?.message) }
                     },
-                    onFailure = { e -> _ui.update { it.copy(reading = false, notice = e.message ?: "无法读取文件") } },
+                    onFailure = { e -> _ui.update { it.copy(reading = false, notice = e.message ?: "Could not read file") } },
                 )
             }
         }

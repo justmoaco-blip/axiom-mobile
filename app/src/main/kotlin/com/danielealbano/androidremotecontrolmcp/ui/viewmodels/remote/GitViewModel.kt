@@ -121,15 +121,15 @@ class GitViewModel
         }
     }
 
-private const val NOT_CONNECTED = "电脑没有连接"
-private const val UNREADABLE = "读不到这个工作区的分支"
-private const val NOT_SWITCHED = "没能切换分支（可能有未提交的改动）"
-private const val NOT_PUSHED = "没能推送"
-private const val PUSHED = "已推送"
-private const val NOT_CREATED = "没能新建工作树"
-private const val NOT_ARCHIVED = "没能归档这个工作树"
-private const val DIRTY = "有未提交的改动"
-private const val AHEAD = "有 %d 个提交还没推送"
+private const val NOT_CONNECTED = "Computer not connected"
+private const val UNREADABLE = "Could not read this workspace’s branches"
+private const val NOT_SWITCHED = "Could not switch branches (there may be uncommitted changes)."
+private const val NOT_PUSHED = "Could not push"
+private const val PUSHED = "Pushed"
+private const val NOT_CREATED = "Could not create the worktree"
+private const val NOT_ARCHIVED = "Could not archive the worktree"
+private const val DIRTY = "Uncommitted changes"
+private const val AHEAD = "%d commits have not been pushed"
 
 /** Uncommitted changes and unpushed commits in one line; empty when there is neither. */
 private fun pendingLine(

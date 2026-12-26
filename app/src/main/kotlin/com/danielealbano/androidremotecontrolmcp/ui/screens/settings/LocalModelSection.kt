@@ -38,7 +38,7 @@ import com.danielealbano.androidremotecontrolmcp.ui.viewmodels.LocalModelUi
 import com.danielealbano.androidremotecontrolmcp.ui.viewmodels.LocalModelViewModel
 
 /**
- * The "本机模型" part of 设置 → 服务商: open models that run on the phone itself, no network needed
+ * The "On-device models" part of 设置 → 服务商: open models that run on the phone itself, no network needed
  * once downloaded, and the button that adds one from a Hugging Face / ModelScope link.
  */
 internal fun LazyListScope.localModelSection(
@@ -46,10 +46,10 @@ internal fun LazyListScope.localModelSection(
     viewModel: LocalModelViewModel,
     onAdd: () -> Unit,
 ) {
-    item(key = "local-title") { SectionTitle("本机模型") }
+    item(key = "local-title") { SectionTitle("On-device models") }
     if (ui.rows.isEmpty()) {
         item(key = "local-intro") {
-            SectionNote("把开源模型下载到手机上运行：不用联网，也不花钱。手机内存越大，能跑的模型越大。")
+            SectionNote("Download open-source models to run on this phone. No internet connection or usage fees are required after download. More phone memory allows larger models.")
         }
     } else {
         item(key = "local-status") { ServerCard(ui, onStop = viewModel::stop) }
@@ -63,10 +63,10 @@ internal fun LazyListScope.localModelSection(
         ) {
             Icon(Icons.Default.Add, contentDescription = null)
             Spacer(Modifier.width(8.dp))
-            Text("新增本机模型", style = MaterialTheme.typography.titleMedium)
+            Text("Add on-device model", style = MaterialTheme.typography.titleMedium)
         }
         if (ui.rows.isNotEmpty()) {
-            SectionNote("选它的联系人发消息时会自动唤醒；空闲 5 分钟后释放内存，下次用到再加载。")
+            SectionNote("The model loads automatically when a contact using it receives a message. It is unloaded after 5 minutes of inactivity and loaded again when needed.")
         }
     }
 }
@@ -108,7 +108,7 @@ private fun ServerCard(
                 modifier = Modifier.weight(1f).padding(start = 8.dp),
             )
             if (status is LocalServerStatus.Running || status is LocalServerStatus.Starting) {
-                TextButton(onClick = onStop) { Text("停止") }
+                TextButton(onClick = onStop) { Text("Stop") }
             }
         }
     }
@@ -117,11 +117,11 @@ private fun ServerCard(
 private fun statusText(ui: LocalModelUi): String {
     val status = ui.status
     return when {
-        !ui.supported -> "这台设备不支持本机模型（需要 64 位 ARM 处理器）"
-        status is LocalServerStatus.Starting -> "正在加载「${ui.nameOf(status.modelId)}」…"
-        status is LocalServerStatus.Running -> "运行中：${ui.nameOf(status.modelId)}"
+        !ui.supported -> "This device does not support on-device models (a 64-bit ARM processor is required)"
+        status is LocalServerStatus.Starting -> "Loading “${ui.nameOf(status.modelId)}”…"
+        status is LocalServerStatus.Running -> "Running: ${ui.nameOf(status.modelId)}"
         status is LocalServerStatus.Failed -> status.message
-        else -> "未运行"
+        else -> "Not running"
     }
 }
 
@@ -150,8 +150,8 @@ private fun ModelCard(
             Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(
-            "下载 ${gb(spec.downloadBytes)} GB · 上下文 ${spec.contextSize} · 运行需约 ${gb(spec.ramBytes)} GB 内存" +
-                if (spec.mmproj != null) " · 能看图" else "",
+            "Download ${gb(spec.downloadBytes)} GB · Context ${spec.contextSize} · Estimated RAM ${gb(spec.ramBytes)} GB" +
+                if (spec.mmproj != null) " · Image support" else "",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -171,28 +171,28 @@ private fun ModelActions(
     when {
         row.progress != null -> {
             OutlinedButton(onClick = { viewModel.cancelDownload(spec) }, modifier = tall) {
-                Text("暂停下载（${(row.progress * PERCENT).toInt()}%）")
+                Text("Pause download (${(row.progress * PERCENT).toInt()}%)")
             }
         }
 
         !row.installed -> {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilledTonalButton(onClick = { viewModel.download(spec) }, enabled = ui.supported, modifier = tall) {
-                    Text("继续下载")
+                    Text("Resume download")
                 }
-                TextButton(onClick = { viewModel.delete(spec) }, modifier = tall) { Text("删除") }
+                TextButton(onClick = { viewModel.delete(spec) }, modifier = tall) { Text("Delete") }
             }
         }
 
         else -> {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { viewModel.start(spec) }, modifier = tall) { Text("一键启动") }
+                Button(onClick = { viewModel.start(spec) }, modifier = tall) { Text("Start") }
                 if (ui.activeModel != spec.id) {
                     OutlinedButton(onClick = { viewModel.useForActive(spec) }, modifier = tall) {
-                        Text("让「${ui.activeName}」用它")
+                        Text("Set as the model for “${ui.activeName}”")
                     }
                 }
-                TextButton(onClick = { viewModel.delete(spec) }, modifier = tall) { Text("删除") }
+                TextButton(onClick = { viewModel.delete(spec) }, modifier = tall) { Text("Delete") }
             }
         }
     }

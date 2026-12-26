@@ -308,6 +308,6 @@ class PaseoAgentAdminTest {
 
             assertTrue(result.isFailure)
             val error = result.exceptionOrNull()
-            assertEquals("这个代理没有可恢复的记录", error?.message)
+            assertEquals("This agent has no resumable session.", error?.message)
         }
 }

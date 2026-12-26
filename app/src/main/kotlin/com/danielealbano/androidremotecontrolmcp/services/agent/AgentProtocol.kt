@@ -134,7 +134,7 @@ object AgentProtocol {
             "A lookup (find, compare, list what there is) is a SEARCH TREE that the harness keeps for you " +
                 "and shows you every turn with your progress: a list, the items in it, what is inside an item. In " +
                 "every reply put \"at\": the place the phone is at now, as a path of your own short names joined " +
-                "by \" > \" (e.g. \"拼好饭 > 饮品甜点 > 冰粉\"); reuse a name exactly once you chose it.",
+                "by \" > \" (e.g. \"Food > Drinks & desserts > Jelly dessert\"); reuse a name exactly once you chose it.",
             "Write what you see INTO the tree, at the place it belongs to: $NOTE {text} keeps it where you are; " +
                 "$NOTE {about, text} at a named item; $NOTE {items: {name: what the list says}} records many items " +
                 "of the list on the screen at once. An item whose line in the list already answers the request " +
@@ -166,7 +166,7 @@ object AgentProtocol {
                 "a task of several steps call task_status, then list in skill_drop the numbers of the recorded " +
                 "steps that were detours (wrong taps, going back, scrolls that led nowhere).",
             "skill_params: the words of the request that would change next time, " +
-                "e.g. {\"店名\":\"蜜雪冰城\"}; {} if none.",
+                "e.g. {\"store\":\"Mixue\"}; {} if none.",
             "thought and summary are in the user's language.",
         )
 

@@ -73,7 +73,7 @@ class NewAgentViewModel
         }
 
         private companion object {
-            const val CANNOT_LIST = "没能从电脑读到可选项，可以手填："
-            const val NO_PROVIDERS = "电脑上没有可用的代理程序"
+            const val CANNOT_LIST = "Could not read available options from the computer. You can enter them manually:"
+            const val NO_PROVIDERS = "No agent provider is available on the computer."
         }
     }

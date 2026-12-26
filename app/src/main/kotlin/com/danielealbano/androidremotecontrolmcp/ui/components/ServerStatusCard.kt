@@ -55,7 +55,7 @@ fun ServerStatusCard(
             modifier = Modifier.padding(16.dp),
         ) {
             Text(
-                text = "服务状态",
+                text = "Server status",
                 style = MaterialTheme.typography.titleLarge,
             )
 
@@ -63,10 +63,10 @@ fun ServerStatusCard(
 
             // MCP Server row
             ServiceRow(
-                label = "MCP 服务",
+                label = "MCP server",
                 statusText = serverStatusToText(serverStatus),
                 statusColor = serverStatusToColor(serverStatus, isSystemInDarkTheme()),
-                buttonText = if (serverStatus is ServerStatus.Running) "停止" else "启动",
+                buttonText = if (serverStatus is ServerStatus.Running) "Stop" else "Start",
                 buttonEnabled = serverStatus is ServerStatus.Running || serverStatus is ServerStatus.Stopped,
                 onButtonClick = if (serverStatus is ServerStatus.Running) onMcpStopClick else onMcpStartClick,
             )
@@ -75,10 +75,10 @@ fun ServerStatusCard(
 
             // Event Channel row
             ServiceRow(
-                label = "事件通道",
+                label = "Event channel",
                 statusText = channelStatusToText(channelStatus, channelEnabled),
                 statusColor = channelStatusToColor(channelStatus, channelEnabled, isSystemInDarkTheme()),
-                buttonText = if (channelEnabled) "停止" else "启动",
+                buttonText = if (channelEnabled) "Stop" else "Start",
                 buttonEnabled = true,
                 onButtonClick = if (channelEnabled) onChannelStopClick else onChannelStartClick,
             )
@@ -115,7 +115,7 @@ private fun ServiceRow(
                     Modifier
                         .size(STATUS_DOT_SIZE_DP.dp)
                         .semantics {
-                            contentDescription = "$label 状态：$statusText"
+                            contentDescription = "$label status: $statusText"
                         },
             ) {
                 drawCircle(color = animatedColor)
@@ -181,11 +181,11 @@ private fun channelStatusToText(
     enabled: Boolean,
 ): String =
     if (!enabled) {
-        "已停止"
+        "Stopped"
     } else {
         when (status) {
-            is ChannelConnectionStatus.Idle -> "空闲"
-            is ChannelConnectionStatus.Active -> "运行中"
+            is ChannelConnectionStatus.Idle -> "Idle"
+            is ChannelConnectionStatus.Active -> "Running"
             is ChannelConnectionStatus.Error -> status.message
         }
     }

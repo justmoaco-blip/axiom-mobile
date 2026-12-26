@@ -96,7 +96,7 @@ class VaultViewModel
         fun save() {
             val current = _form.value ?: return
             if (current.isNew && slots.value.any { it.id == current.id.trim() }) {
-                _form.value = current.copy(error = "槽位名已存在")
+                _form.value = current.copy(error = "An entry with this name already exists")
                 return
             }
             val entry =
@@ -119,7 +119,7 @@ class VaultViewModel
                 repository
                     .upsert(if (keep != null) entry.copy(value = keep) else entry)
                     .onSuccess { _form.value = null }
-                    .onFailure { e -> _form.value = current.copy(error = e.message ?: "保存失败") }
+                    .onFailure { e -> _form.value = current.copy(error = e.message ?: "Save failed") }
             }
         }
 

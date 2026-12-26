@@ -35,7 +35,7 @@ const val SKILL_FIRST_INSTRUCTIONS =
         "2. Call task_begin with goal = the user's request, then do the task with the tools. Prefer click_node on " +
         "controls that show words, and open apps with open_app / shadow_open_app, so the steps can be replayed.\n" +
         "3. When the task succeeded, call task_end with success=true and params = the words from the request that " +
-        "will change next time (e.g. {\"店名\": \"蜜雪冰城\"}). ARC then archives the steps as a skill, and the next " +
+        "will change next time (e.g. {\"store\": \"Mixue\"}). ARC then archives the steps as a skill, and the next " +
         "request like this runs without a model. Call task_end with success=false if it did not work.\n" +
         "Never pay or submit an order: hand over to the user at that point."
 
@@ -111,7 +111,7 @@ class TaskTools
             step: Int,
             route: List<SkillStep>,
         ): String {
-            val result = coordinator.runSteps("回到第 $step 步", route)
+            val result = coordinator.runSteps("Return to step $step", route)
             val went = result.status == SkillRunStatus.DONE
             return if (went) "$DONE\nreplayed from the app's first screen" else "status: failed\n${result.message}"
         }
@@ -251,7 +251,7 @@ private fun endSchema() =
         }
         putJsonObject("params") {
             put("type", "object")
-            put("description", "Placeholder name → the word used this time, e.g. {\"店名\": \"蜜雪冰城\"}")
+            put("description", "Placeholder name → the word used this time, e.g. {\"store\": \"Mixue\"}")
             putJsonObject("additionalProperties") { put("type", "string") }
         }
         putJsonObject("drop") {

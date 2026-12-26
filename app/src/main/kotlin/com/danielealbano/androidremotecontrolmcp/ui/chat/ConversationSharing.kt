@@ -22,6 +22,6 @@ object ConversationSharing {
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         val chooser = Intent.createChooser(send, file.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         runCatching { context.startActivity(chooser) }
-            .onFailure { Toast.makeText(context, "没有可以接收的应用", Toast.LENGTH_SHORT).show() }
+            .onFailure { Toast.makeText(context, "No app is available to receive this content", Toast.LENGTH_SHORT).show() }
     }
 }

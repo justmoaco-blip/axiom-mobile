@@ -20,7 +20,7 @@ object VoiceValueCleaner {
     private const val OLD_ID_CARD_LENGTH = 15
     private const val AADHAAR_LENGTH = 12
 
-    internal const val UNHEARD = "有几个词没听成数字，请核对"
+    internal const val UNHEARD = "Some words were not recognised as digits. Please check."
 
     /** @return null when a spoken number could not be read at all (mixed digit and unit styles). */
     fun clean(
@@ -66,7 +66,7 @@ object VoiceValueCleaner {
                     }
                 }
             }
-        return CleanedValue(value, if (unknown) "有几个词没听成数字或字母，请核对" else null)
+        return CleanedValue(value, if (unknown) "Some words were not recognised as digits or letters. Please check." else null)
     }
 
     private fun idCard(spoken: String): CleanedValue? {
@@ -77,8 +77,8 @@ object VoiceValueCleaner {
             when {
                 value.length != withX.length -> UNHEARD
                 value.length == OLD_ID_CARD_LENGTH && value.all { it.isAsciiDigit() } -> null
-                value.length != ID_CARD_LENGTH -> "听到 ${value.length} 位，身份证号应该是 18 位，请核对"
-                !Checksums.chineseIdOk(value) -> "最后一位校验不对，可能有数字听错了，请核对"
+                value.length != ID_CARD_LENGTH -> "Heard ${value.length} digits; a resident ID number should contain 18 digits. Please check."
+                !Checksums.chineseIdOk(value) -> "The check digit is incorrect. A digit may have been misheard. Please check."
                 else -> null
             }
         return CleanedValue(value, warning)
@@ -90,8 +90,8 @@ object VoiceValueCleaner {
         val warning =
             when {
                 value.length != converted.length -> UNHEARD
-                value.length != AADHAAR_LENGTH -> "听到 ${value.length} 位，Aadhaar 号码应该是 12 位，请核对"
-                !Checksums.verhoeffOk(value) || value[0] == '0' || value[0] == '1' -> "校验不对，可能有数字听错了，请核对"
+                value.length != AADHAAR_LENGTH -> "Heard ${value.length} digits; an Aadhaar number should contain 12 digits. Please check."
+                !Checksums.verhoeffOk(value) || value[0] == '0' || value[0] == '1' -> "The checksum is incorrect. A digit may have been misheard. Please check."
                 else -> null
             }
         return CleanedValue(value, warning)
@@ -99,7 +99,7 @@ object VoiceValueCleaner {
 
     private fun pan(spoken: String): CleanedValue? =
         number(spoken)?.let { n ->
-            n.copy(warning = n.warning ?: "PAN 应该是 5 个字母、4 位数字、1 个字母，请核对".takeUnless { PAN_SHAPE.matches(n.value) })
+            n.copy(warning = n.warning ?: "PAN should contain 5 letters, 4 digits and 1 letter. Please check.".takeUnless { PAN_SHAPE.matches(n.value) })
         }
 
     private val EMAIL_WORDS: List<Pair<String, String>> =
@@ -154,7 +154,7 @@ object VoiceValueCleaner {
                 val fixed = DOMAIN_FIXES.entries.firstOrNull { domain.startsWith(it.key + ".") }
                 converted.substring(0, at + 1) + (fixed?.let { it.value + domain.removePrefix(it.key) } ?: domain)
             }
-        return CleanedValue(value, if (EMAIL_SHAPE.matches(value)) null else "邮箱格式看起来不对，请核对")
+        return CleanedValue(value, if (EMAIL_SHAPE.matches(value)) null else "The email address format looks incorrect. Please check.")
     }
 
     private fun Char.isAsciiDigit(): Boolean = this in '0'..'9'
@@ -201,8 +201,8 @@ internal object PhoneValues {
         val known = listOf(CN_MOBILE, TEN_DIGIT_MOBILE, CN_LANDLINE, LOCAL_NUMBER).any { it.matches(bare) }
         return when {
             known || INTERNATIONAL.matches(value) -> null
-            bare.startsWith("1") -> "听到 ${bare.length} 位，中国手机号应该是 11 位，请核对"
-            else -> "听到 ${bare.length} 位数字，号码格式看起来不对，请核对"
+            bare.startsWith("1") -> "Heard ${bare.length} digits; a Chinese mobile number should contain 11 digits. Please check."
+            else -> "Heard ${bare.length} digits; the phone number format looks unusual. Please check."
         }
     }
 

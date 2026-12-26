@@ -66,10 +66,10 @@ fun ChannelSettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("事件通道") },
+                title = { Text("Event channel") },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
                     }
                 },
             )
@@ -82,7 +82,7 @@ fun ChannelSettingsScreen(
                 OutlinedTextField(
                     value = endpointUrlInput,
                     onValueChange = { viewModel.updateEndpointUrl(it) },
-                    label = { Text("接收地址") },
+                    label = { Text("Receiver URL") },
                     isError = endpointUrlError != null,
                     supportingText = endpointUrlError?.let { { Text(it) } },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
@@ -93,7 +93,7 @@ fun ChannelSettingsScreen(
                 OutlinedTextField(
                     value = authTokenInput,
                     onValueChange = { viewModel.updateAuthToken(it) },
-                    label = { Text("鉴权令牌") },
+                    label = { Text("Authentication token") },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                     singleLine = true,
                     keyboardOptions =
@@ -112,7 +112,7 @@ fun ChannelSettingsScreen(
                             IconButton(onClick = { tokenVisible = !tokenVisible }) {
                                 Icon(
                                     if (tokenVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                    contentDescription = if (tokenVisible) "隐藏" else "显示",
+                                    contentDescription = if (tokenVisible) "Hide" else "Show",
                                 )
                             }
                             IconButton(
@@ -131,8 +131,8 @@ fun ChannelSettingsScreen(
             }
             item {
                 ListItem(
-                    headlineContent = { Text("开机自动启动") },
-                    supportingContent = { Text("手机开机后自动开始推送事件") },
+                    headlineContent = { Text("Start automatically on boot") },
+                    supportingContent = { Text("Start sending events automatically when the phone boots") },
                     trailingContent = {
                         Switch(
                             checked = config.enabled,
@@ -143,13 +143,13 @@ fun ChannelSettingsScreen(
             }
             item {
                 Text(
-                    "事件来源",
+                    "Event sources",
                     modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
                 )
             }
             item {
                 ListItem(
-                    headlineContent = { Text("通知事件") },
+                    headlineContent = { Text("Notification events") },
                     leadingContent = { Icon(Icons.Default.Notifications, contentDescription = null) },
                     trailingContent = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -166,7 +166,7 @@ fun ChannelSettingsScreen(
             }
             item {
                 ListItem(
-                    headlineContent = { Text("WiFi 事件") },
+                    headlineContent = { Text("Wi-Fi events") },
                     leadingContent = { Icon(Icons.Default.Wifi, contentDescription = null) },
                     trailingContent = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -183,8 +183,8 @@ fun ChannelSettingsScreen(
             }
             item {
                 ListItem(
-                    headlineContent = { Text("蓝牙事件") },
-                    supportingContent = { Text("蓝牙设备连接或断开时推送") },
+                    headlineContent = { Text("Bluetooth events") },
+                    supportingContent = { Text("Send an event when a Bluetooth device connects or disconnects") },
                     leadingContent = { Icon(Icons.Default.Bluetooth, contentDescription = null) },
                     trailingContent = {
                         Switch(

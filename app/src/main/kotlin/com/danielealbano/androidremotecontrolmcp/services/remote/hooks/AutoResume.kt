@@ -161,13 +161,13 @@ class AutoResume
             val KEY = booleanPreferencesKey("remote_auto_resume")
             const val RUNNING = "running"
             const val LOG_SIZE = 50
-            const val RESUME_TEXT = "[自动续跑] 上一轮因%s中断了，请从中断的地方接着做。"
+            const val RESUME_TEXT = "[Automatic resume] The previous run was interrupted because of %s. Continue from where it stopped."
             val REASONS =
                 mapOf(
-                    InterruptionKind.LIMIT to "用量额度到了",
-                    InterruptionKind.BUSY to "模型繁忙",
-                    InterruptionKind.RATE to "请求太频繁被限流",
-                    InterruptionKind.CRASH to "程序意外退出",
+                    InterruptionKind.LIMIT to "Usage limit reached",
+                    InterruptionKind.BUSY to "Model is busy",
+                    InterruptionKind.RATE to "Rate limited because too many requests were sent",
+                    InterruptionKind.CRASH to "The process exited unexpectedly",
                 )
         }
     }

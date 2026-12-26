@@ -45,7 +45,7 @@ import com.danielealbano.androidremotecontrolmcp.services.skill.SkillRunStatus
 import com.danielealbano.androidremotecontrolmcp.services.skill.SkillSource
 import com.danielealbano.androidremotecontrolmcp.ui.viewmodels.SkillsViewModel
 
-/** Settings → 技能. Shows the editor while a recording (or an opened skill) waits to be saved. */
+/** Settings → Skills. Shows the editor while a recording (or an opened skill) waits to be saved. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SkillsScreen(
@@ -87,7 +87,7 @@ private fun SkillList(viewModel: SkillsViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { RecordCard(viewModel) }
-        item { RunStatus(running, last) }
+        item { RunStatus(running, last, onStop = viewModel::stop) }
         items(skills, key = { it.name }) { skill ->
             SkillRow(
                 skill = skill,
@@ -100,7 +100,7 @@ private fun SkillList(viewModel: SkillsViewModel) {
         if (skills.isEmpty()) {
             item {
                 Text(
-                    "还没有技能。可以自己录一遍；AI 替你做成一件事后，会自动把做法归档成技能，下次同样的话直接重放。",
+                    "No skills yet. You can record a task yourself, or the AI can automatically save a successful task as a reusable skill for next time.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -110,15 +110,15 @@ private fun SkillList(viewModel: SkillsViewModel) {
     confirmDelete?.let { name ->
         AlertDialog(
             onDismissRequest = { confirmDelete = null },
-            title = { Text("删除技能") },
-            text = { Text("删除「$name」？") },
+            title = { Text("Delete skill") },
+            text = { Text("Delete “$name”?") },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.delete(name)
                     confirmDelete = null
-                }) { Text("删除") }
+                }) { Text("Delete") }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("Cancel") } },
         )
     }
 }
@@ -130,14 +130,14 @@ private fun RecordCard(viewModel: SkillsViewModel) {
     var refused by remember { mutableStateOf(false) }
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("录一个新技能", style = MaterialTheme.typography.titleMedium)
+            Text("Record a new skill", style = MaterialTheme.typography.titleMedium)
             Text(
-                "点「开始录制」后会回到桌面，像平时一样操作一遍，做完点屏幕顶上的「完成」，再给它起个名字。" +
-                    "以后说出这个名字就能自动做。重放时不会替你点付款或提交订单。",
+                "After tapping “Start recording”, you will return to the home screen. Perform the task as usual, then tap “Done” at the top of the screen and give the skill a name." +
+                    "Next time, say the skill's name to run it automatically. Replays will never tap payment or order-submission controls for you.",
                 style = MaterialTheme.typography.bodyMedium,
             )
             if (state is RecorderState.Recording) {
-                Text("正在录制…", color = MaterialTheme.colorScheme.primary)
+                Text("Recording…", color = MaterialTheme.colorScheme.primary)
             } else {
                 Button(onClick = {
                     refused = !viewModel.startRecording()
@@ -148,10 +148,10 @@ private fun RecordCard(viewModel: SkillsViewModel) {
                                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                         )
                     }
-                }) { Text("开始录制") }
+                }) { Text("Start recording") }
             }
             if (refused) {
-                Text("需要先在系统设置里打开本应用的无障碍服务。", color = MaterialTheme.colorScheme.error)
+                Text("Enable this app's Accessibility service in Android settings first.", color = MaterialTheme.colorScheme.error)
             }
         }
     }
@@ -161,21 +161,26 @@ private fun RecordCard(viewModel: SkillsViewModel) {
 private fun RunStatus(
     running: String?,
     last: SkillRunResult?,
+    onStop: () -> Unit,
 ) {
     val text =
         when {
-            running != null -> "正在运行「$running」…"
+            running != null -> "Running “$running”…"
             last == null -> return
-            last.status == SkillRunStatus.DONE -> "「${last.skillName}」做完了"
-            last.status == SkillRunStatus.HANDED_OVER -> "「${last.skillName}」停在第 ${last.stoppedAt} 步：${last.message}"
-            else -> "「${last.skillName}」没做完（第 ${last.stoppedAt ?: "-"} 步）：${last.message}"
+            last.status == SkillRunStatus.DONE -> "“${last.skillName}” completed"
+            last.status == SkillRunStatus.HANDED_OVER -> "“${last.skillName}” handed over at step ${last.stoppedAt}: ${last.message}"
+            last.status == SkillRunStatus.STOPPED -> "“${last.skillName}” stopped by you."
+            else -> "“${last.skillName}” did not finish (step ${last.stoppedAt ?: "-"}): ${last.message}"
         }
     val failed = running == null && last?.status == SkillRunStatus.FAILED
-    Text(
-        text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+        )
+        if (running != null) TextButton(onClick = onStop) { Text("Stop task") }
+    }
 }
 
 @Composable
@@ -189,20 +194,20 @@ private fun SkillRow(
     Card {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(skill.name, style = MaterialTheme.typography.titleMedium)
-            val origin = if (skill.source == SkillSource.RECORDED) "录制" else "自动归档"
+            val origin = if (skill.source == SkillSource.RECORDED) "Recorded" else "Auto-saved"
             val params = skill.params.joinToString("、") { "${it.name}=${it.defaultValue}" }
             Text(
                 buildString {
-                    append("${skill.steps.size} 步 · $origin · 运行 ${skill.runCount} 次")
-                    if (params.isNotEmpty()) append("\n参数：$params")
+                    append("${skill.steps.size} steps · $origin · run ${skill.runCount} times")
+                    if (params.isNotEmpty()) append("\nParameters: $params")
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(onClick = onRun, enabled = !busy) { Text("运行") }
-                TextButton(onClick = onEdit) { Text("编辑") }
-                TextButton(onClick = onDelete) { Text("删除") }
+                TextButton(onClick = onRun, enabled = !busy) { Text("Run") }
+                TextButton(onClick = onEdit) { Text("Edit") }
+                TextButton(onClick = onDelete) { Text("Delete") }
             }
         }
     }

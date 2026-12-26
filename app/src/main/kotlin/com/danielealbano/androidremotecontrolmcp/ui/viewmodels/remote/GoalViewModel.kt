@@ -75,6 +75,6 @@ class GoalViewModel
         }
 
         private companion object {
-            const val NOT_FOUND = "找不到这台电脑或这个代理，刷新后再试"
+            const val NOT_FOUND = "Could not find this computer or agent. Refresh and try again."
         }
     }

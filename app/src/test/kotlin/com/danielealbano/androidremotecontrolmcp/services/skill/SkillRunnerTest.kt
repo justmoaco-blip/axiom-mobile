@@ -4,6 +4,9 @@ import com.danielealbano.androidremotecontrolmcp.services.accessibility.MultiWin
 import com.danielealbano.androidremotecontrolmcp.services.skill.SkillTestTrees.Node
 import com.danielealbano.androidremotecontrolmcp.services.skill.SkillTestTrees.screen
 import com.danielealbano.androidremotecontrolmcp.services.skill.SkillTestTrees.window
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -149,6 +152,23 @@ class SkillRunnerTest {
                     )
                 }
             }
+        }
+
+    @Test
+    fun `cancellation between steps prevents the next phone action`() =
+        runTest {
+            val device = FakeDevice { screen(window(app)) }
+            val skill = Skill(name = "stop-test", steps = listOf(SkillStep.Back, SkillStep.Back))
+            val job =
+                launch {
+                    SkillRunner(
+                        device,
+                        SkillTiming(pauseMinMs = 0, pauseMaxMs = 0),
+                        sleep = { currentCoroutineContext().cancel() },
+                    ).run(skill, emptyMap())
+                }
+            job.join()
+            assertEquals(listOf("back"), device.actions)
         }
 
     @Test

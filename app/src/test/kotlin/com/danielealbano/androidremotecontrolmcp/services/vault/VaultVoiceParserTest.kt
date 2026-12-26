@@ -292,8 +292,8 @@ class VaultVoiceParserTest {
 
         @Test
         fun `empty and label-only input fail with a hint`() {
-            assertTrue(failed("  ").contains("没有听到"))
-            assertTrue(failed("手机号").contains("没听到内容"))
+            assertTrue(failed("  ").contains("did not hear"))
+            assertTrue(failed("手机号").contains("not its value"))
             assertTrue(failed("随便说点什么").contains("名称"))
         }
 

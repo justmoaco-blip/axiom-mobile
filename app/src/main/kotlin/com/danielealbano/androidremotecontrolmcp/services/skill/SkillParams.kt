@@ -34,11 +34,11 @@ object SkillParams {
         val missing = values.filterValues { it.isBlank() }.keys
         return when {
             unknown.isNotEmpty() -> {
-                Result.failure(IllegalArgumentException("技能「${skill.name}」没有参数：${unknown.joinToString("、")}"))
+                Result.failure(IllegalArgumentException("Skill “${skill.name}” has no parameters: ${unknown.joinToString(", ")}"))
             }
 
             missing.isNotEmpty() -> {
-                Result.failure(IllegalArgumentException("缺少参数：${missing.joinToString("、")}"))
+                Result.failure(IllegalArgumentException("Missing parameters: ${missing.joinToString(", ")}"))
             }
 
             else -> {
@@ -92,8 +92,8 @@ object SkillParams {
         param: String,
         literal: String,
     ): Skill {
-        require(param.isNotBlank() && '{' !in param && '}' !in param) { "参数名不能为空，也不能有花括号" }
-        require(literal.isNotBlank()) { "要替换的文字不能为空" }
+        require(param.isNotBlank() && '{' !in param && '}' !in param) { "Parameter names cannot be blank or contain braces" }
+        require(literal.isNotBlank()) { "Replacement text cannot be blank" }
         val token = placeholder(param.trim())
 
         fun sub(text: String) = text.replace(literal, token)

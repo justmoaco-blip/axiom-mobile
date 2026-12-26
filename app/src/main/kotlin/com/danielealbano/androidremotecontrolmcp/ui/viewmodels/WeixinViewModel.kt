@@ -132,7 +132,7 @@ internal class WeixinLoginFlow(
         const val MAX_REFRESHES = 3
         const val NEED_CODE = "need_verifycode"
         const val TAG = "MCP:Weixin"
-        const val NOT_DONE = "没有登录成功：二维码过期了、网络不通，或者这个微信已经登录过。可以再试一次。"
+        const val NOT_DONE = "Login failed. The QR code may have expired, the network may be unavailable, or this WeChat account may already be logged in. Try again."
     }
 }
 

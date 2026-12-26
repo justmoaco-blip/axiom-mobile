@@ -72,7 +72,7 @@ fun SkillEditor(
         ) {
             item { NameFields(draft, viewModel) }
             items(draft.params.size) { i -> ParamRow(draft.params[i], viewModel) }
-            item { Text("步骤", style = MaterialTheme.typography.titleMedium) }
+            item { Text("Steps", style = MaterialTheme.typography.titleMedium) }
             itemsIndexed(draft.steps) { i, step ->
                 StepRow(
                     index = i,
@@ -83,9 +83,9 @@ fun SkillEditor(
                 )
             }
             item {
-                TextButton(onClick = viewModel::addHandOverAtEnd) { Text("在最后加一步「交给我」") }
+                TextButton(onClick = viewModel::addHandOverAtEnd) { Text("Add a final “Hand over to me” step") }
                 message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                Button(onClick = viewModel::saveDraft, modifier = Modifier.fillMaxWidth()) { Text("保存技能") }
+                Button(onClick = viewModel::saveDraft, modifier = Modifier.fillMaxWidth()) { Text("Save skill") }
             }
         }
     }
@@ -114,13 +114,13 @@ fun SkillEditor(
 @Composable
 private fun EditorTopBar(viewModel: SkillsViewModel) {
     TopAppBar(
-        title = { Text("编辑技能") },
+        title = { Text("Edit skill") },
         navigationIcon = {
             IconButton(onClick = viewModel::discardDraft) {
-                Icon(Icons.Default.Close, contentDescription = "放弃")
+                Icon(Icons.Default.Close, contentDescription = "Discard")
             }
         },
-        actions = { TextButton(onClick = viewModel::saveDraft) { Text("保存") } },
+        actions = { TextButton(onClick = viewModel::saveDraft) { Text("Save") } },
         windowInsets = WindowInsets(0),
     )
 }
@@ -134,18 +134,18 @@ private fun NameFields(
         OutlinedTextField(
             value = draft.name,
             onValueChange = viewModel::rename,
-            label = { Text("名称（说这句话就会运行）") },
-            supportingText = { Text("可以放参数，比如「点{{店名}}外卖」，说「点瑞幸外卖」就换成瑞幸") },
+            label = { Text("Name (say this phrase to run the skill)") },
+            supportingText = { Text("You can include parameters, e.g. “Order from {{store}}”. Saying “Order from Luckin Coffee” will substitute the store name.") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
         OutlinedTextField(
             value = draft.description,
             onValueChange = viewModel::setDescription,
-            label = { Text("说明（可不填）") },
+            label = { Text("Description (optional)") },
             modifier = Modifier.fillMaxWidth(),
         )
-        if (draft.params.isNotEmpty()) Text("参数（没说时用的值）", style = MaterialTheme.typography.titleMedium)
+        if (draft.params.isNotEmpty()) Text("Parameters (used when you do not specify a value)", style = MaterialTheme.typography.titleMedium)
     }
 }
 
@@ -175,9 +175,9 @@ private fun StepRow(
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
             Text("${index + 1}. ${SkillText.describe(step)}", style = MaterialTheme.typography.bodyLarge)
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (SkillText.literals(step).isNotEmpty()) TextButton(onClick = onParam) { Text("设为参数") }
-                TextButton(onClick = onVerify) { Text("之后核对") }
-                TextButton(onClick = onRemove) { Text("删掉") }
+                if (SkillText.literals(step).isNotEmpty()) TextButton(onClick = onParam) { Text("Set as parameter") }
+                TextButton(onClick = onVerify) { Text("Verify later") }
+                TextButton(onClick = onRemove) { Text("Remove") }
             }
         }
     }
@@ -193,10 +193,10 @@ private fun ParamDialog(
     var name by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("设为参数") },
+        title = { Text("Set as parameter") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("这个技能里所有的这段文字都会换成参数，运行时可以换成别的。")
+                Text("This text will be replaced by a parameter everywhere in this skill. You can provide a different value each time you run it.")
                 literals.forEach { literal ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -214,7 +214,7 @@ private fun ParamDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("参数名，比如「店名」") },
+                    label = { Text("Parameter name, e.g. “store”") },
                     singleLine = true,
                 )
             }
@@ -224,10 +224,10 @@ private fun ParamDialog(
                 onClick = { onConfirm(chosen, name.trim()) },
                 enabled = chosen.isNotBlank() && name.isNotBlank(),
             ) {
-                Text("确定")
+                Text("Confirm")
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }
 
@@ -239,14 +239,14 @@ private fun VerifyDialog(
     var text by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("之后核对") },
+        title = { Text("Verify later") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("这一步做完后，屏幕上必须出现这段文字才继续（看不到时会识别截图）。可以写参数，比如「{{店名}}」。")
+                Text("After this step, the screen must show this text before the skill continues. If it is not visible, the screenshot will be checked. You can use parameters, e.g. “{{store}}”.")
                 OutlinedTextField(value = text, onValueChange = { text = it }, singleLine = true)
             }
         },
-        confirmButton = { TextButton(onClick = { onConfirm(text) }, enabled = text.isNotBlank()) { Text("添加") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        confirmButton = { TextButton(onClick = { onConfirm(text) }, enabled = text.isNotBlank()) { Text("Add") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }

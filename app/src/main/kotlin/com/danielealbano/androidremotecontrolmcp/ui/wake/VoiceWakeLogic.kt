@@ -167,11 +167,11 @@ object VoiceWakeLogic {
         error: String? = null,
     ): String =
         when (phase) {
-            Phase.NeedMic -> "需要麦克风权限"
-            Phase.Listening -> "请开始语音输入"
-            Phase.Sending -> transcript.ifBlank { "正在发送…" }
-            Phase.Done -> "已收到"
-            Phase.Error -> error?.ifBlank { "没听清，请再试一次" } ?: "没听清，请再试一次"
+            Phase.NeedMic -> "Microphone permission required"
+            Phase.Listening -> "Speak now"
+            Phase.Sending -> transcript.ifBlank { "Sending…" }
+            Phase.Done -> "Received"
+            Phase.Error -> error?.ifBlank { "I didn’t catch that. Please try again." } ?: "I didn’t catch that. Please try again."
         }
 
     /**
@@ -183,17 +183,17 @@ object VoiceWakeLogic {
         dismissible: Boolean = true,
     ): String =
         when (phase) {
-            Phase.NeedMic -> "授权后长按电源键即可语音输入"
+            Phase.NeedMic -> "Grant microphone access, then hold the power button to speak."
             Phase.Listening -> if (dismissible) LISTENING_TAPPABLE else LISTENING_PASSTHROUGH
-            Phase.Sending -> "正在交给机上助手"
-            Phase.Done -> "可以继续操作手机"
+            Phase.Sending -> "Sending to the on-device assistant…"
+            Phase.Done -> "You can continue using your phone."
             Phase.Error -> if (dismissible) ERROR_TAPPABLE else ERROR_PASSTHROUGH
         }
 
-    private const val LISTENING_TAPPABLE = "说完稍停就会发送 · 点屏幕关闭"
-    private const val LISTENING_PASSTHROUGH = "说完稍停就会发送 · 手机照常可用"
-    private const val ERROR_TAPPABLE = "点屏幕关闭，再长按电源键重试"
-    private const val ERROR_PASSTHROUGH = "稍后自动关闭，可再长按电源键重试"
+    private const val LISTENING_TAPPABLE = "Pause briefly after speaking to send · Tap the screen to close"
+    private const val LISTENING_PASSTHROUGH = "Pause briefly after speaking to send · Your phone remains usable"
+    private const val ERROR_TAPPABLE = "Tap the screen to close, then hold the power button to try again."
+    private const val ERROR_PASSTHROUGH = "This closes automatically. Hold the power button to try again later."
     private const val NOISE_FLOOR = 90
     private const val LOUD_ABS = 3_200
     private const val ATTACK_SEC = 0.055f

@@ -164,6 +164,10 @@ class SkillTools
                             )
                         }
 
+                        SkillRunStatus.STOPPED -> {
+                            appendLine("next: the user stopped this replay. Do not resume unless the user gives a new instruction.")
+                        }
+
                         SkillRunStatus.FAILED -> {
                             appendLine(
                                 "next: nothing after the failed step ran. " +
@@ -197,16 +201,16 @@ private const val SKILL_RUN_DESCRIPTION =
 
 private const val SKILL_SAVE_DESCRIPTION =
     "Saves a named skill so the flow can later be replayed with skill_run instead of step-by-step tool calls. " +
-        "'skill' = {\"name\": \"点{{店名}}外卖\", \"description\": \"...\", \"params\": [{\"name\": \"店名\", " +
-        "\"default\": \"蜜雪冰城\"}], \"steps\": [...]}. Step objects (field \"type\"): " +
+        "'skill' = {\"name\": \"Order food from {{store}}\", \"description\": \"...\", \"params\": [{\"name\": \"store\", " +
+        "\"default\": \"Mixue\"}], \"steps\": [...]}. Step objects (field \"type\"): " +
         "{\"type\":\"launch\",\"package\":\"com.sankuai.meituan\",\"uri\":null}; " +
-        "{\"type\":\"tap\",\"target\":{\"text\":\"搜索\",\"match\":\"exact|contains\",\"resource_id\":null," +
+        "{\"type\":\"tap\",\"target\":{\"text\":\"Search\",\"match\":\"exact|contains\",\"resource_id\":null," +
         "\"class_name\":null,\"package\":null},\"scroll\":true,\"ocr\":false} (ocr:true = the control is " +
         "not in the accessibility tree; its text is found by OCR on a screenshot and tapped); " +
         "{\"type\":\"collect\",\"max_items\":200,\"max_scrolls\":60,\"pause_ms\":1500} (scroll the main list " +
-        "to the end, returning every entry's texts; stops at 没有更多/到底了, when nothing new appears, or at a limit); " +
-        "{\"type\":\"type\",\"target\":null|{...},\"text\":\"{{店名}}\"}; " +
-        "{\"type\":\"verify\",\"text\":\"{{店名}}\",\"ocr\":true,\"timeout_ms\":6000}; " +
+        "to the end, returning every entry's texts; stops at No more/End of list, when nothing new appears, or at a limit); " +
+        "{\"type\":\"type\",\"target\":null|{...},\"text\":\"{{store}}\"}; " +
+        "{\"type\":\"verify\",\"text\":\"{{store}}\",\"ocr\":true,\"timeout_ms\":6000}; " +
         "{\"type\":\"wait\",\"target\":{...},\"timeout_ms\":8000}; {\"type\":\"scroll\",\"direction\":\"down|up\"}; " +
         "{\"type\":\"back\"}; {\"type\":\"hand_over\",\"reason\":\"...\"}. " +
         "Address controls by visible text / description / resource id, never coordinates. Use {{param}} for " +
@@ -282,7 +286,7 @@ private fun skillRunProperties(): JsonObject =
         }
         putJsonObject("params") {
             put("type", "object")
-            put("description", "Parameter values, e.g. {\"店名\": \"瑞幸\"}; defaults fill the rest")
+            put("description", "Parameter values, e.g. {\"store\": \"Luckin Coffee\"}; defaults fill the rest")
             putJsonObject("additionalProperties") { put("type", "string") }
         }
         putJsonObject("utterance") {

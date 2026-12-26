@@ -88,11 +88,11 @@ class ProviderSetupRequests
                 if (!stillReading || setup == null) return@update setup
                 when {
                     finding == null -> {
-                        setup.copy(docs = DocsImport.Failed("打不开这个网页，可以在上面手动填写地址"))
+                        setup.copy(docs = DocsImport.Failed("Could not open this webpage. You can enter the API URL manually above."))
                     }
 
                     finding.candidates.isEmpty() -> {
-                        setup.copy(docs = DocsImport.Failed("这个网页里没找到接口地址，可以在上面手动填写"))
+                        setup.copy(docs = DocsImport.Failed("No API URL was found on this webpage. You can enter it manually above."))
                     }
 
                     else -> {
@@ -208,7 +208,7 @@ class ProviderSetupRequests
                     provider.name
                 },
                 onFailure = { e ->
-                    _pending.update { it?.copy(saving = false, error = e.message ?: "保存失败") }
+                    _pending.update { it?.copy(saving = false, error = e.message ?: "Save failed") }
                     null
                 },
             )

@@ -96,7 +96,7 @@ class VoiceWakeSession
 
         fun missingMic() {
             _ui.update {
-                it.copy(phase = VoiceWakeLogic.Phase.NeedMic, error = "需要麦克风权限才能语音输入")
+                it.copy(phase = VoiceWakeLogic.Phase.NeedMic, error = "Microphone permission is required for voice input.")
             }
         }
 
@@ -130,7 +130,7 @@ class VoiceWakeSession
                             _ui.update {
                                 it.copy(
                                     phase = VoiceWakeLogic.Phase.Error,
-                                    error = "没听清，请再试一次",
+                                    error = "I didn’t catch that. Please try again.",
                                 )
                             }
                             finishAfterAck(ok = false, error = null)
@@ -142,10 +142,10 @@ class VoiceWakeSession
                         _ui.update {
                             it.copy(
                                 phase = VoiceWakeLogic.Phase.Error,
-                                error = e.message ?: "听写失败",
+                                error = e.message ?: "Dictation failed",
                             )
                         }
-                        finishAfterAck(ok = false, error = e.message ?: "听写失败")
+                        finishAfterAck(ok = false, error = e.message ?: "Dictation failed")
                     },
                 )
             }
@@ -257,7 +257,7 @@ class VoiceWakeSession
         }
 
         companion object {
-            private const val CONFIRM_IN_APP = "请在手机上确认要存进保险箱的内容"
+            private const val CONFIRM_IN_APP = "Please confirm on your phone that this should be saved to the private vault."
             private const val DONE_LINGER_MS = 1_100L
             private const val ERROR_LINGER_MS = 2_400L
         }

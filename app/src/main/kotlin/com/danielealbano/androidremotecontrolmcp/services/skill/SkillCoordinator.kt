@@ -1,9 +1,12 @@
 package com.danielealbano.androidremotecontrolmcp.services.skill
 
 import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,6 +36,7 @@ class SkillCoordinator
         ) : this(repository, { SkillRunner(device) }, files::save)
 
         private val mutex = Mutex()
+        @Volatile private var currentJob: Job? = null
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
         private val _running = MutableStateFlow<String?>(null)
@@ -50,7 +54,7 @@ class SkillCoordinator
             repository.load()
             val skill =
                 repository.find(name)
-                    ?: return refused(name, "没有叫「$name」的技能")
+                    ?: return refused(name, "No skill named “$name”")
             return runSkill(skill, params)
         }
 
@@ -75,15 +79,21 @@ class SkillCoordinator
             scope.launch { run(name, params) }
         }
 
+        /** Immediately cancels the active replay; the runner checks cancellation before each step. */
+        fun cancelCurrent() {
+            currentJob?.cancel(CancellationException("Stopped by user"))
+        }
+
         private suspend fun runSkill(
             skill: Skill,
             params: Map<String, String>,
             saved: Boolean = true,
         ): SkillRunResult {
             if (!mutex.tryLock()) {
-                return refused(skill.name, "「${_running.value ?: "另一个技能"}」还在运行，等它结束再试")
+                return refused(skill.name, "“${_running.value ?: "another skill"}” is still running. Wait for it to finish before trying again.")
             }
             return try {
+                currentJob = currentCoroutineContext()[Job]
                 _running.value = skill.name
                 Log.i(TAG, "run skill '${skill.name}' (${skill.steps.size} steps)")
                 val ran = withContext(Dispatchers.Default) { runnerFactory().run(skill, params) }
@@ -92,7 +102,19 @@ class SkillCoordinator
                 Log.i(TAG, "skill '${skill.name}' ${result.status} at ${result.stoppedAt ?: "-"}")
                 _lastResult.value = result
                 result
+            } catch (cancelled: CancellationException) {
+                _lastResult.value = SkillRunResult(
+                    SkillRunStatus.STOPPED,
+                    skill.name,
+                    0,
+                    skill.steps.size,
+                    null,
+                    "Stopped by user. No further steps were run.",
+                    emptyList(),
+                )
+                throw cancelled
             } finally {
+                currentJob = null
                 _running.value = null
                 mutex.unlock()
             }
