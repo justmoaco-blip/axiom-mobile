@@ -65,7 +65,7 @@ class AgentTimelineViewModel
 
         private companion object {
             const val PAGE = 200
-            const val NOT_CONNECTED = "电脑没有连接"
-            const val UNREADABLE = "读不到这个代理的记录"
+            const val NOT_CONNECTED = "Computer not connected"
+            const val UNREADABLE = "Could not read this agent’s history"
         }
     }
