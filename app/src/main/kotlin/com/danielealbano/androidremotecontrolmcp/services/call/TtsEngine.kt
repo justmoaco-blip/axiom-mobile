@@ -83,7 +83,13 @@ class TtsEngine
                 )
             val config =
                 OfflineTtsConfig(
-                    model = OfflineTtsModelConfig(vits = vits, numThreads = THREADS, debug = false, provider = "cpu"),
+                    model =
+                        OfflineTtsModelConfig(
+                            vits = vits,
+                            numThreads = THREADS,
+                            debug = false,
+                            provider = "cpu",
+                        ),
                     maxNumSentences = 1,
                 )
             tts = OfflineTts(assetManager = null, config = config)
@@ -100,7 +106,11 @@ class TtsEngine
             onChunk: (ShortArray) -> Boolean,
         ) {
             val engine = tts ?: error("Speech engine is not loaded")
-            engine.generateWithCallback(text, speaker.coerceIn(0, (engine.numSpeakers() - 1).coerceAtLeast(0)), SPEED) { samples ->
+            engine.generateWithCallback(
+                text,
+                speaker.coerceIn(0, (engine.numSpeakers() - 1).coerceAtLeast(0)),
+                SPEED,
+            ) { samples ->
                 if (onChunk(toPcm(samples))) 1 else 0
             }
         }
@@ -140,6 +150,18 @@ class TtsEngine
                     check(output.path.startsWith(rootPrefix)) { "Unsafe path in voice archive: ${entry.name}" }
                     when {
                         entry.isDirectory -> check(output.mkdirs() || output.isDirectory) { "Unable to create voice directory" }
+                        entry.isSymbolicLink -> {
+                            val linkTarget = File(output.parentFile, entry.linkName).canonicalFile
+                            check(linkTarget.path.startsWith(rootPrefix)) {
+                                "Unsafe symbolic link in voice archive: ${entry.name}"
+                            }
+                            output.parentFile?.let { check(it.mkdirs() || it.isDirectory) }
+                            if (Files.exists(output.toPath()) || Files.isSymbolicLink(output.toPath())) output.delete()
+                            Files.createSymbolicLink(
+                                output.toPath(),
+                                output.parentFile.toPath().relativize(linkTarget.toPath()),
+                            )
+                        }
                         entry.isFile -> {
                             check(entry.size <= MAX_EXTRACTED_FILE_BYTES) { "Voice archive entry is too large" }
                             output.parentFile?.let { check(it.mkdirs() || it.isDirectory) }
