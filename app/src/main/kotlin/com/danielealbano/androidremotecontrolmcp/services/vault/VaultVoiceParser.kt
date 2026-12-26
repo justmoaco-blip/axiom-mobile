@@ -38,11 +38,11 @@ sealed interface VoiceParseResult {
 object VaultVoiceParser {
     private const val CUSTOM_ID_BASE = "item"
 
-    private const val EMPTY = "没有听到内容，请再说一次"
-    private const val FORBIDDEN = "密码、验证码和 PIN 不要用语音录入，旁边的人会听到。请点「手动添加」"
-    private const val NO_LABEL = "没听出条目名称。请先说名称，再说内容，例如「学号 二零二一零一」"
-    private const val NUMERAL_HINT = "数字没听明白。请一位一位地读，例如「一三八」而不是「一百三十八」"
-    private const val CREDENTIAL_SLOT = "是密码类条目，请手动修改"
+    private const val EMPTY = "I did not hear anything. Please try again."
+    private const val FORBIDDEN = "Do not save passwords, verification codes or PINs by voice. Someone nearby could hear them. Tap “Add manually” instead."
+    private const val NO_LABEL = "I could not identify the entry name. Say the name first, then its value, for example “Student ID 202101”."
+    private const val NUMERAL_HINT = "I could not understand the number. Speak digits one at a time, for example “one three eight” instead of “one hundred thirty-eight”."
+    private const val CREDENTIAL_SLOT = "is a password entry. Edit it manually."
 
     /**
      * @param existing the slots already in the vault: a known slot or an identical label is updated
@@ -145,7 +145,7 @@ object VaultVoiceParser {
             }
 
             label.length > VaultValidation.MAX_LABEL -> {
-                VoiceParseResult.Failed("条目名称太长，请说短一点")
+                VoiceParseResult.Failed("The entry name is too long. Use a shorter name.")
             }
 
             cleaned == null -> {
@@ -157,7 +157,7 @@ object VaultVoiceParser {
             }
 
             cleaned.value.length > VaultValidation.MAX_VALUE -> {
-                VoiceParseResult.Failed("内容太长了")
+                VoiceParseResult.Failed("The value is too long.")
             }
 
             else -> {
