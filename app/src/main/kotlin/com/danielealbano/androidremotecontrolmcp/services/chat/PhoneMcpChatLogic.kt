@@ -190,7 +190,15 @@ object PhoneMcpChatLogic {
     fun parseVoskError(text: String): String? =
         parseObject(text)?.let { obj ->
             obj["status"]?.jsonPrimitive?.contentOrNull?.takeIf { it != "0" }?.let { status ->
-                obj["message"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } ?: "Speech recognition failed ($status)"
+                val message = obj["message"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                when {
+                    "没有装" in message -> {
+                        val language = Regex("「([^」]+)」").find(message)?.groupValues?.get(1) ?: "requested"
+                        "The $language speech model is not installed on the phone."
+                    }
+                    message.isNotBlank() -> message
+                    else -> "Speech recognition failed ($status)"
+                }
             }
         }
 
