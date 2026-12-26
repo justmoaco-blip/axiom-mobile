@@ -74,9 +74,9 @@ class DeskTalk
             val card = agents.firstOrNull { it.name == contact }
             val reply = card?.let { remote.talk(it.model, text) {} }
             return when {
-                card == null || reply == null -> "没有叫「$contact」的电脑代理联系人。"
+                card == null || reply == null -> "No computer agent named “$contact” was found."
                 reply.ok -> reply.content
-                else -> "「$contact」没有回应：${reply.error}"
+                else -> "“$contact” did not respond: ${reply.error}"
             }
         }
 
@@ -87,8 +87,8 @@ class DeskTalk
             }
 
         companion object {
-            const val NO_MODEL = "还没有给助手选模型。请先在手机上的应用里选一个，我才能回答和办事。"
-            private const val NO_ANSWER = "模型这会儿没有回应，过一会儿再试。"
+            const val NO_MODEL = "No model is selected for the assistant. Choose one in the app on your phone so I can answer questions and complete tasks."
+            private const val NO_ANSWER = "The model did not respond. Please try again shortly."
             private const val KEPT_MESSAGES = 16
         }
     }
@@ -150,7 +150,7 @@ class AssistantDesk
         private fun stop(): String {
             val running = runner.busy
             if (running) runner.stop()
-            return if (running) "已经让它停下了。" else "现在没有在做的事。"
+            return if (running) "The task has been stopped." else "There is no active task to stop."
         }
 
         private suspend fun operate(
@@ -172,28 +172,28 @@ class AssistantDesk
             out("收到，开始在手机上做：$goal\n屏幕会切到别的应用；想让它停就发「停」。")
             val finished = runner.runs.current
             val ended = withTimeoutOrNull(TASK_TIMEOUT_MS) { finished.first { it?.id == id && it.status.finished } }
-            out(ended?.let(::report) ?: "还没做完，我先不等了；手机通知栏里能看到进度，也可以停下它。")
+            out(ended?.let(::report) ?: "The task is still running, so I stopped waiting for a reply. Check the phone notification for progress or stop it there.")
         }
 
         private fun report(run: AgentRun): String =
             when (run.status) {
-                RunStatus.DONE -> "做完了：${run.result}"
+                RunStatus.DONE -> "Completed: ${run.result}"
 
                 // Paying, a captcha, a login: nothing said here can wave these through.
-                RunStatus.HANDED_OVER -> "这一步需要你在手机上亲自操作：${run.result}"
+                RunStatus.HANDED_OVER -> "You need to complete this step on your phone: ${run.result}"
 
                 // An app nobody allowed on the phone cannot be allowed from here.
                 RunStatus.STOPPED -> run.result + if (NOT_ALLOWED in run.result) NEEDS_A_GRANT else ""
 
-                else -> "没做成：${run.result}"
+                else -> "The task failed: ${run.result}"
             }
 
         private companion object {
-            const val NEEDS_THE_PHONE = "这句话没有发给模型。它需要你在手机上确认：打开应用就能看到。"
+            const val NEEDS_THE_PHONE = "This message was not sent to the model. It needs your approval on the phone; open the app to review it."
             const val TASK_TIMEOUT_MS = 600_000L
             const val NO_MODEL_TO_OPERATE =
-                "要通过微信操作手机，得先在手机上的应用里给助手选一个服务商模型（现在用的是手机自带的默认模型，只能聊天）。"
-            const val NOT_ALLOWED = "没有允许操作"
+                "To control the phone through WeChat, first select a provider model for the assistant in the app. The current built-in default only supports chat."
+            const val NOT_ALLOWED = "Phone control was not authorised."
             const val NEEDS_A_GRANT = "\n某个应用第一次被操作，要先在手机上点过「始终允许」；这一步不能在微信里代办。"
         }
     }
