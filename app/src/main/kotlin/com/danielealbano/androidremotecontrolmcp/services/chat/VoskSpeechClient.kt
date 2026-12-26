@@ -123,7 +123,7 @@ class VoskSpeechClient
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) !=
                 PackageManager.PERMISSION_GRANTED
             ) {
-                error("需要麦克风权限")
+                error("Microphone permission is required")
             }
             if (!LocalPorts.isOpen(ChatHttpServer.STT_PORT)) return listenInApp(session)
             val minBuf =
@@ -166,7 +166,7 @@ class VoskSpeechClient
                 if (rec.state == AudioRecord.STATE_INITIALIZED) return rec
                 rec.release()
             }
-            error("无法打开麦克风")
+            error("Unable to open the microphone")
         }
 
         private fun transcribe(
@@ -222,7 +222,7 @@ class VoskSpeechClient
                         if (hyp.isFinal) {
                             val out = hyp.transcript.ifBlank { lastPartial.get() }.trim()
                             if (out.isEmpty()) {
-                                settleError("听写为空，请靠近麦克风再说一次")
+                                settleError("No speech detected. Move closer to the microphone and try again.")
                             } else {
                                 settleSuccess(out)
                             }
@@ -235,7 +235,7 @@ class VoskSpeechClient
                         response: okhttp3.Response?,
                     ) {
                         opened.countDown()
-                        settleError("Vosk 连接失败：${t.message ?: "error"}")
+                        settleError("Vosk connection failed: ${t.message ?: "error"}")
                     }
 
                     override fun onClosed(
@@ -247,7 +247,7 @@ class VoskSpeechClient
                         if (partial.isNotEmpty()) {
                             settleSuccess(partial)
                         } else {
-                            settleError("Vosk 已断开且没有识别结果")
+                            settleError("Vosk disconnected without a recognition result")
                         }
                     }
                 }
@@ -262,7 +262,7 @@ class VoskSpeechClient
             val ws = http.newWebSocket(req, listener)
             try {
                 if (!opened.await(4, TimeUnit.SECONDS) && result.get() == null && errorMsg.get() == null) {
-                    error("Vosk WS 连接超时")
+                    error("Vosk WebSocket connection timed out")
                 }
                 errorMsg.get()?.let { throw IllegalStateException(it) }
                 recorder.startRecording()
@@ -279,7 +279,7 @@ class VoskSpeechClient
                     }
                     if (!silenceEos && !shouldContinue()) {
                         if (!heard && lastPartial.get().isBlank()) {
-                            settleError("未检测到说话，请靠近麦再说")
+                            settleError("No speech detected. Move closer to the microphone and try again.")
                         } else if (eosSent.compareAndSet(false, true)) {
                             ws.send("EOS")
                             done.await(3, TimeUnit.SECONDS)
@@ -322,9 +322,9 @@ class VoskSpeechClient
                     } else {
                         settleError(
                             if (peak < 80) {
-                                "未检测到说话：麦克风电平过低"
+                                "No speech detected: microphone level is too low"
                             } else if (frames == 0) {
-                                "未采到麦克风数据"
+                                "No microphone audio was captured"
                             } else {
                                 "未检测到说话，请靠近麦再说"
                             },
@@ -339,7 +339,7 @@ class VoskSpeechClient
                 errorMsg.get()?.let { throw IllegalStateException(it) }
                 return result.get()?.trim()?.takeIf { it.isNotEmpty() }
                     ?: lastPartial.get().trim().takeIf { it.isNotEmpty() }
-                    ?: error("听写为空，请靠近麦克风再说一次")
+                    ?: error("No speech detected. Move closer to the microphone and try again.")
             } finally {
                 ws.close(1000, "done")
             }
