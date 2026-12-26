@@ -113,7 +113,7 @@ object TaskArchive {
     /** Words of buttons that only put off or close what popped up. Not 取消 or 关闭: those can be the point of a step. */
     private val DISMISSALS =
         listOf(
-            "not now", "maybe later", "ask me later", "later", "skip", "got it", "don’t remind me", "no thanks",
+            "not now", "maybe later", "ask me later", "later", "skip", "got it", "don’t remind me", "no thanks", "暂不升级", "跳过", "稍后", "以后再说", "下次再说", "知道了", "不再提示",
             "not now", "later", "skip", "no thanks", "got it",
         )
 
