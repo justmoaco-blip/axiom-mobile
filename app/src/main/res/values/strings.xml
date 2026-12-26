@@ -165,7 +165,7 @@
     <string name="setup_a11y_why">Enable this app in Android Accessibility settings so it can tap and type for you.</string>
     <string name="setup_a11y_button">Enable</string>
     <string name="setup_speech_title">Install speech recognition</string>
-    <string name="setup_speech_why">Download it once (about 25 MB) to use push-to-talk. You can do this later.</string>
+    <string name="setup_speech_why">Download the English speech pack once (about 44 MB) for offline dictation and push-to-talk. Voice calls also download a separate 20 MB male voice pack the first time you use them. You can do this later.</string>
     <string name="setup_speech_button">Download</string>
     <string name="chat_greeting_title">%1$s, I'm %2$s</string>
     <string name="chat_greeting_remote">This is an agent running on your computer. Messages sent here go to it, and it works on the computer. It cannot control this phone.</string>
@@ -436,8 +436,8 @@ You can disable this feature on this page at any time.</string>
     <string name="native_chat_provider_missing">No model configured for the root assistant</string>
     <string name="native_chat_endpoint">API endpoint</string>
     <string name="local_stt_title">English offline speech recognition</string>
-    <string name="local_stt_installed">Installed. English dictation, wake-up and calls work offline without root access.</string>
-    <string name="local_stt_missing">Not installed. Download the English speech pack once (about %1$d MB) for offline dictation, wake-up and calls without root access.</string>
+    <string name="local_stt_installed">Installed. English dictation and wake-up work offline without root access. Voice calls also need the separate male voice pack.</string>
+    <string name="local_stt_missing">Not installed. Download the English speech pack once (about %1$d MB) for offline dictation and wake-up without root access. Voice calls also need the separate male voice pack.</string>
     <string name="local_stt_download">Download speech recognition</string>
     <string name="native_chat_stt">Root assistant speech recognition</string>
     <string name="native_chat_stt_up">Listening</string>
