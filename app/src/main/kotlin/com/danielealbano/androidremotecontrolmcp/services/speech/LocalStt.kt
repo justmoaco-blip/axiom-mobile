@@ -93,7 +93,7 @@ class LocalSttModel
         companion object {
             const val SAMPLE_RATE = 16_000
             const val SIZE_MB = 25
-            const val NOT_INSTALLED = "语音识别还没装好：到 设置 → 对话与语音 下载「手机自带语音识别」（约 25MB，只需一次）"
+            const val NOT_INSTALLED = "Speech recognition is not installed. Open Settings → Chat and voice and download Built-in speech recognition (about 25 MB, one-time download)."
             private const val TAG = "MCP:LocalStt"
             private const val MODEL_SUBDIR = "stt/zipformer-zh-14m"
             private const val ENCODER = "encoder.onnx"
@@ -153,7 +153,7 @@ class LocalSpeechClient
                 recorder.startRecording()
                 val heard = capture(recorder, bufferSize, decoding, request)
                 if (request.isCancelled()) error(CANCELLED_MESSAGE)
-                return heard.ifEmpty { error("未检测到说话，请靠近麦再说") }
+                return heard.ifEmpty { error("No speech detected. Move closer to the microphone and try again.") }
             } finally {
                 runCatching { recorder.stop() }
                 recorder.release()
@@ -176,7 +176,7 @@ class LocalSpeechClient
                 val now = SystemClock.elapsedRealtime()
                 val n = recorder.read(pcm, 0, pcm.size)
                 // A microphone taken by another app answers at once with an error: do not spin on it.
-                if (n < 0) error("麦克风用不了：可能被别的应用占用了")
+                if (n < 0) error("The microphone is unavailable. Another app may be using it.")
                 val level = Pcm.level(pcm, n)
                 if (n > 0) {
                     request.onLevel(level)
@@ -207,7 +207,7 @@ class LocalSpeechClient
                         null
                     }
                 }
-            return opened ?: error("无法打开麦克风")
+            return opened ?: error("Unable to open the microphone")
         }
 
         companion object {
