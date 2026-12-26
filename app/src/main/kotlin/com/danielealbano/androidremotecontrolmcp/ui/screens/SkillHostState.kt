@@ -117,5 +117,5 @@ fun focusLabel(ui: NativeChatUiState): String? {
             ?.let(ui.skill.skills::get)
             ?.steps
             ?.getOrNull(index)
-    return step?.let { "针对第 ${index + 1} 步：${SkillText.describe(it)}" }
+    return step?.let { "For step ${index + 1}: ${SkillText.describe(it)}" }
 }
