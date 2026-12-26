@@ -137,12 +137,12 @@
     <string name="provider_fetch_models">Fetch model list</string>
     <string name="provider_delete">Delete “%1$s”</string>
     <string name="provider_empty">No providers yet. Add one, then choose which model each contact uses.</string>
-    <string name="provider_on_device_note">This phone has a root assistant. If a contact has no provider selected, its chats use the assistant's own model configuration.</string>
+    <string name="provider_on_device_note">This phone has a root assistant. If a contact has no provider selected, its chats use the assistant&apos;s own model configuration.</string>
     <string name="tab_about">About</string>
 
     <!-- Settings Sub-pages -->
     <string name="settings_chat_title">Chat and voice</string>
-    <string name="settings_chat_subtitle">Speech recognition language and the phone's built-in speech recognition</string>
+    <string name="settings_chat_subtitle">Speech recognition language and the phone&apos;s built-in speech recognition</string>
     <string name="settings_back">Back</string>
 
     <!-- Muse-style shell -->
@@ -167,9 +167,9 @@
     <string name="setup_speech_title">Install speech recognition</string>
     <string name="setup_speech_why">Download the English speech pack once (about 44 MB) for offline dictation and push-to-talk. Voice calls also download a separate 20 MB male voice pack the first time you use them. You can do this later.</string>
     <string name="setup_speech_button">Download</string>
-    <string name="chat_greeting_title">%1$s, I'm %2$s</string>
+    <string name="chat_greeting_title">%1$s, I&apos;m %2$s</string>
     <string name="chat_greeting_remote">This is an agent running on your computer. Messages sent here go to it, and it works on the computer. It cannot control this phone.</string>
-    <string name="chat_greeting_body">Tell me what you want done, and I'll help operate your phone. Type or press and hold the microphone to speak.</string>
+    <string name="chat_greeting_body">Tell me what you want done, and I&apos;ll help operate your phone. Type or press and hold the microphone to speak.</string>
     <string name="chat_composer_hint">What would you like me to do?</string>
     <string name="chat_composer_hint_short">What should I do?</string>
     <string name="chat_composer_hint_shortest">Speak</string>
@@ -224,7 +224,7 @@
     <string name="chat_menu_clear">Clear chat</string>
     <string name="chat_menu_new">New chat</string>
     <string name="chat_menu_conversations">All conversations</string>
-    <string name="conversations_title">%1$s's conversations</string>
+    <string name="conversations_title">%1$s&apos;s conversations</string>
     <string name="conversations_search_hint">Search all conversations</string>
     <string name="conversations_untitled">New conversation</string>
     <string name="conversations_more">More actions</string>
@@ -268,7 +268,7 @@
     <string name="shell_step_wireless_body">In Developer options, find Wireless debugging and turn it on. If prompted, tap Allow. Then return here.</string>
     <string name="shell_step_wireless_button">Open Wireless debugging</string>
     <string name="shell_step_pair">Pair once</string>
-    <string name="shell_step_pair_body">After tapping the button: 1) Open Wireless debugging (tap its label, not the switch). 2) Tap Pair device with pairing code. 3) When the six-digit code appears, pull down the notification shade and tap Enter pairing code in this app's notification. Enter the code without leaving that screen.</string>
+    <string name="shell_step_pair_body">After tapping the button: 1) Open Wireless debugging (tap its label, not the switch). 2) Tap Pair device with pairing code. 3) When the six-digit code appears, pull down the notification shade and tap Enter pairing code in this app&apos;s notification. Enter the code without leaving that screen.</string>
     <string name="shell_step_pair_button">Start pairing</string>
     <string name="shell_step_ready">Connected</string>
     <string name="shell_step_ready_body">Checking whether the connection works…</string>
@@ -331,9 +331,9 @@ You can disable this feature on this page at any time.</string>
     <string name="computers_scan">Scan QR code</string>
     <string name="computers_scan_how">Point the camera at the pairing QR code on your computer.</string>
     <string name="computers_paste">Paste pairing link</string>
-    <string name="computers_paste_how">Paste the pairing link displayed on your computer. This link is effectively the computer's key. Do not share it.</string>
+    <string name="computers_paste_how">Paste the pairing link displayed on your computer. This link is effectively the computer&apos;s key. Do not share it.</string>
     <string name="computers_manual">Enter address manually</string>
-    <string name="computers_manual_how">Enter the computer's address and port. This can be a local network address on the same Wi-Fi, a private address through Tailscale, WireGuard or ZeroTier (connect the phone to the network first), an address exposed through frp, or a Cloudflare Tunnel domain.</string>
+    <string name="computers_manual_how">Enter the computer&apos;s address and port. This can be a local network address on the same Wi-Fi, a private address through Tailscale, WireGuard or ZeroTier (connect the phone to the network first), an address exposed through frp, or a Cloudflare Tunnel domain.</string>
     <string name="computers_manual_rule">Public addresses and domains must use encrypted transport. Unencrypted connections are allowed only on local networks or private overlay networks.</string>
     <string name="computers_host">Address</string>
     <string name="computers_port">Port</string>
@@ -423,7 +423,7 @@ You can disable this feature on this page at any time.</string>
     <string name="assist_sms_permission_granted">Granted: verification codes are read directly when SMS arrives.</string>
     <string name="assist_sms_permission_missing">Not granted: verification codes can only be read from notifications.</string>
     <string name="assist_sms_permission_grant">Grant access</string>
-    <string name="assist_requirements_note">This app's Accessibility service must be enabled. Reading verification codes from notifications also requires Notification access. Blocking shake-to-skip ads is not supported by this app; that requires root access.</string>
+    <string name="assist_requirements_note">This app&apos;s Accessibility service must be enabled. Reading verification codes from notifications also requires Notification access. Blocking shake-to-skip ads is not supported by this app; that requires root access.</string>
     <string name="assist_otp_filled_toast">Verification code filled automatically</string>
     <string name="native_chat_send">Send</string>
     <string name="native_chat_hold_to_talk">Press and hold to speak</string>
@@ -518,9 +518,9 @@ You can disable this feature on this page at any time.</string>
     <string name="permission_location">Location</string>
     <string name="permission_open_settings">Open settings</string>
     <string name="permission_assistant">Set as phone assistant</string>
-    <string name="permission_assistant_hint">After setup, press and hold the power button (or use your phone's assistant gesture) to speak directly. Select this app under Digital assistant app in system settings.</string>
+    <string name="permission_assistant_hint">After setup, press and hold the power button (or use your phone&apos;s assistant gesture) to speak directly. Select this app under Digital assistant app in system settings.</string>
     <string name="permission_overlay">Display over other apps</string>
-    <string name="permission_overlay_hint">When the assistant opens, a glow appears around the edges without covering the app you're using. This is optional; without it, the assistant covers the entire screen.</string>
+    <string name="permission_overlay_hint">When the assistant opens, a glow appears around the edges without covering the app you&apos;re using. This is optional; without it, the assistant covers the entire screen.</string>
 
     <!-- Permission Warning -->
     <string name="permission_warning_message">Some permissions are still missing. Tap here to review them.</string>
@@ -550,7 +550,7 @@ You can disable this feature on this page at any time.</string>
     <string name="remote_access_cloudflare_mode_token">With Token</string>
     <string name="remote_access_cloudflare_mode_token_desc">Static hostname via your Cloudflare account</string>
     <string name="remote_access_cloudflare_token_label">Cloudflare Tunnel Token</string>
-    <string name="remote_access_cloudflare_service_url_help">In your Cloudflare dashboard, set this tunnel\'s Public Hostname → Service to:</string>
+    <string name="remote_access_cloudflare_service_url_help">In your Cloudflare dashboard, set this tunnel&apos;s Public Hostname → Service to:</string>
     <string name="remote_access_cloudflare_service_url_copy">Copy service URL</string>
     <string name="remote_access_https_disabled_warning">Remote access is unavailable while HTTPS is enabled. Turn off HTTPS before using a tunnel.</string>
     <string name="remote_access_no_route_configured">No route configured</string>
@@ -633,7 +633,7 @@ You can disable this feature on this page at any time.</string>
     <string name="oauth_clients_last_used">Last used %1$s</string>
     <string name="oauth_clients_revoke">Revoke</string>
     <string name="oauth_clients_revoke_dialog_title">Revoke client?</string>
-    <string name="oauth_clients_revoke_dialog_body">Revoking immediately invalidates this client\'s tokens. It must re-authorize to reconnect.</string>
+    <string name="oauth_clients_revoke_dialog_body">Revoking immediately invalidates this client&apos;s tokens. It must re-authorize to reconnect.</string>
     <string name="oauth_clients_revoke_confirm">Revoke</string>
     <string name="oauth_clients_revoke_cancel">Cancel</string>
 
