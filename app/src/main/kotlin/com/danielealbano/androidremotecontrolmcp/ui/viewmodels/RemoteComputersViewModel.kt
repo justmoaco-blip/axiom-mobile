@@ -68,7 +68,7 @@ data class ManualAddress(
 }
 
 private const val RELAY = "中继"
-private const val UNNAMED = "电脑"
+private const val UNNAMED = "Computer"
 private const val NAME_CHARS = 24
 
 /** The row for [computer]; what is already known about its link and agents stays on screen. */
@@ -116,7 +116,7 @@ class AgentContacts(
         val card =
             buildJsonObject {
                 put("name", agent.title.ifBlank { agent.provider }.take(NAME_CHARS))
-                put("description", "电脑「$computerName」上的 ${agent.provider} 代理\n${agent.cwd}\n${agent.id}")
+                put("description", "${agent.provider} agent on “$computerName”\n${agent.cwd}\n${agent.id}")
             }
         val imported = characters.import(card.toString().toByteArray()).getOrNull()
         return imported?.copy(model = contact.choice())?.also { characters.update(it) }
@@ -254,8 +254,8 @@ class RemoteComputersViewModel
         fun noticeShown() = _ui.update { it.copy(notice = null) }
 
         private companion object {
-            const val BOUND = "已绑定，正在连接…"
-            const val NOT_READ = "没读懂这个配对信息"
-            const val NO_CONTACT = "没能把这个代理加为联系人"
+            const val BOUND = "Paired. Connecting…"
+            const val NOT_READ = "Could not read this pairing information"
+            const val NO_CONTACT = "Could not add this agent as a contact"
         }
     }
