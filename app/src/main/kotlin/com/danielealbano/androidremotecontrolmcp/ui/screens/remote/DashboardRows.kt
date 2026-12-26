@@ -46,7 +46,7 @@ fun agentRunToDashboardRow(run: AgentRun): DashboardRow {
             else -> DashboardRowState.IDLE
         }
     return DashboardRow(
-        source = "手机",
+        source = "Phone",
         title = run.goal.take(MAX_TITLE_LENGTH),
         status = agentRunStatus(run),
         state = state,
@@ -56,12 +56,12 @@ fun agentRunToDashboardRow(run: AgentRun): DashboardRow {
 
 private fun agentRunStatus(run: AgentRun): String =
     when {
-        run.status == RunStatus.WAITING_APPROVAL -> "等待确认 · ${run.steps.count { it.ok }} 步"
-        run.status == RunStatus.RUNNING -> "第 ${run.steps.size + 1} 步"
-        run.status == RunStatus.DONE -> "${run.steps.size} 步 · 完成"
-        run.status == RunStatus.FAILED -> "${run.steps.size} 步 · 失败"
-        run.status == RunStatus.STOPPED -> "${run.steps.size} 步 · 停止"
-        run.status == RunStatus.HANDED_OVER -> "需要人工操作"
+        run.status == RunStatus.WAITING_APPROVAL -> "Awaiting approval · ${run.steps.count { it.ok }} steps"
+        run.status == RunStatus.RUNNING -> "Step ${run.steps.size + 1}"
+        run.status == RunStatus.DONE -> "${run.steps.size} steps · Completed"
+        run.status == RunStatus.FAILED -> "${run.steps.size} steps · Failed"
+        run.status == RunStatus.STOPPED -> "${run.steps.size} steps · Stopped"
+        run.status == RunStatus.HANDED_OVER -> "Manual action required"
         else -> ""
     }
 
@@ -95,11 +95,11 @@ private fun remoteAgentStatus(
     linkState: LinkState,
 ): String =
     when {
-        linkState != LinkState.ONLINE -> "离线"
-        agent.pending.isNotEmpty() -> "等待批准"
+        linkState != LinkState.ONLINE -> "Offline"
+        agent.pending.isNotEmpty() -> "Awaiting approval"
         agent.status == "running" -> agent.model
-        agent.status == "error" -> "出错"
-        else -> "闲置 · ${agent.model}"
+        agent.status == "error" -> "Error"
+        else -> "Idle · ${agent.model}"
     }
 
 fun sortDashboardRows(rows: List<DashboardRow>): List<DashboardRow> =
