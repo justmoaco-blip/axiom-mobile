@@ -13,6 +13,7 @@ import java.io.BufferedInputStream
 import java.io.File
 import java.io.FileInputStream
 import java.net.HttpURLConnection
+import java.security.MessageDigest
 import java.net.URL
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -50,8 +51,12 @@ class TtsEngine
                 val base = context.getExternalFilesDir(null) ?: context.filesDir
                 val target = File(base, "tts").apply { mkdirs() }
                 val archive = File(base, ARCHIVE_NAME)
-                if (!archive.isFile || archive.length() == 0L) {
+                if (!archive.isFile || archive.length() != ARCHIVE_BYTES || sha256(archive) != ARCHIVE_SHA256) {
+                    archive.delete()
                     fetch(ARCHIVE_URL, archive) { part -> onProgress(part * DOWNLOAD_PROGRESS) }
+                }
+                check(archive.length() == ARCHIVE_BYTES && sha256(archive) == ARCHIVE_SHA256) {
+                    "The downloaded English voice pack failed its SHA-256 check"
                 }
                 extractArchive(archive, target)
                 check(archive.delete() || !archive.exists()) { "Unable to remove temporary voice archive" }
@@ -101,6 +106,19 @@ class TtsEngine
 
         private fun toPcm(samples: FloatArray): ShortArray =
             ShortArray(samples.size) { i -> (samples[i].coerceIn(-1f, 1f) * PCM_SCALE).toInt().toShort() }
+
+        private fun sha256(file: File): String {
+            val digest = MessageDigest.getInstance("SHA-256")
+            file.inputStream().buffered().use { input ->
+                val buffer = ByteArray(BUFFER)
+                var count = input.read(buffer)
+                while (count >= 0) {
+                    digest.update(buffer, 0, count)
+                    count = input.read(buffer)
+                }
+            }
+            return digest.digest().joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
+        }
 
         /** Extract only regular files/directories and reject paths that escape the destination. */
         private fun extractArchive(
@@ -164,7 +182,7 @@ class TtsEngine
         companion object {
             private const val TAG = "MCP:Tts"
             const val MODEL_SUBDIR = "tts/vits-piper-en_US-john-medium-int8"
-            private const val MODEL_FILE = "en_US-john-medium.int8.onnx"
+            private const val MODEL_FILE = "en_US-john-medium.onnx"
             private const val DATA_DIR = "espeak-ng-data"
             private const val MIN_MODEL_BYTES = 15_000_000L
             private const val MAX_ARCHIVE_BYTES = 200L * 1024 * 1024
@@ -179,6 +197,8 @@ class TtsEngine
             private const val BUFFER = 64 * 1024
             private val OK_RANGE = 200..299
             private const val ARCHIVE_NAME = "vits-piper-en_US-john-medium-int8.tar.bz2"
+            private const val ARCHIVE_BYTES = 20_800_096L
+            private const val ARCHIVE_SHA256 = "2ea2f6cf88bba033be71c941d00cd4d2af35d23655b5d68b7fe8239d519f17b4"
             private const val ARCHIVE_URL =
                 "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-john-medium-int8.tar.bz2"
         }
