@@ -119,7 +119,7 @@ fun StorageSettingsScreen(
             if (uri != null) {
                 addDialogSelectedUri = uri
                 val docFile = DocumentFile.fromTreeUri(context, uri)
-                addDialogSelectedName = docFile?.name ?: uri.lastPathSegment ?: "未知"
+                addDialogSelectedName = docFile?.name ?: uri.lastPathSegment ?: "Unknown"
                 addDialogDuplicateChecking = true
                 addDialogDuplicateError = false
                 scope.launch {
