@@ -1,7 +1,9 @@
 package com.danielealbano.androidremotecontrolmcp.services.skill
 
 import com.danielealbano.androidremotecontrolmcp.services.accessibility.MultiWindowResult
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlin.random.Random
 
 /** What a replay needs from the phone; the Android implementation is [AndroidSkillDevice]. */
@@ -132,7 +134,9 @@ class SkillRunner(
         val executed = mutableListOf<SkillStep>()
         var app: String? = null
         steps.forEachIndexed { i, step ->
+            currentCoroutineContext().ensureActive()
             if (i > 0) sleep(pause())
+            currentCoroutineContext().ensureActive()
             if (step is SkillStep.Launch) app = step.packageName
             val stop = attempt(step, app, collected)
             if (stop != null) {
