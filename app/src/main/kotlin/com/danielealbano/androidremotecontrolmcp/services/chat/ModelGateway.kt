@@ -5,6 +5,7 @@ import com.danielealbano.androidremotecontrolmcp.data.model.ModelChoice
 import com.danielealbano.androidremotecontrolmcp.data.model.ModelProvider
 import com.danielealbano.androidremotecontrolmcp.data.repository.AssistSettingsRepository
 import com.danielealbano.androidremotecontrolmcp.services.localmodel.LocalModelGate
+import com.danielealbano.androidremotecontrolmcp.services.localmodel.LocalModelCatalog
 import com.danielealbano.androidremotecontrolmcp.services.localmodel.LocalModels
 import com.danielealbano.androidremotecontrolmcp.services.provider.ProviderPresets
 import com.danielealbano.androidremotecontrolmcp.services.remote.RemoteChats
