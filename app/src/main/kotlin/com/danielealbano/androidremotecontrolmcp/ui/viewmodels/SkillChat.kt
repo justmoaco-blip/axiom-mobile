@@ -146,6 +146,8 @@ class SkillChat(
         }
     }
 
+    fun stopPlayback() = deps.coordinator.cancelCurrent()
+
     fun play(
         name: String,
         params: Map<String, String>,
