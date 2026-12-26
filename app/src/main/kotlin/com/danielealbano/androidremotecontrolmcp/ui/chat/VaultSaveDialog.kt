@@ -39,7 +39,7 @@ fun VaultSavePrompt(viewModel: VaultSaveViewModel = hiltViewModel()) {
     val context = LocalContext.current
     LaunchedEffect(saved) {
         saved?.let {
-            Toast.makeText(context, "已存进保险箱：$it", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Saved to vault: $it", Toast.LENGTH_SHORT).show()
             viewModel.savedShown()
         }
     }
@@ -55,7 +55,7 @@ private fun VaultSaveDialog(
     val draft = pending.draft
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (draft.replaces != null) "更新保险箱里的「${draft.label}」？" else "存进保险箱？") },
+        title = { Text(if (draft.replaces != null) "Update “${draft.label}” in the vault?" else "Save to vault?") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(draft.label, style = MaterialTheme.typography.titleMedium)
@@ -65,21 +65,21 @@ private fun VaultSaveDialog(
                     fontFamily = if (draft.kind == VoiceValueKind.TEXT) FontFamily.Default else FontFamily.Monospace,
                     modifier = Modifier.semantics { contentDescription = VoiceDraftFormat.forScreenReader(draft) },
                 )
-                if (draft.sensitive) Text("敏感内容：每次填写都会先问你", style = MaterialTheme.typography.bodySmall)
+                if (draft.sensitive) Text("Sensitive information: you will be asked before it is filled in each time", style = MaterialTheme.typography.bodySmall)
                 (pending.error ?: draft.warning)?.let {
                     Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                 }
-                Text("不对的话点「不对」，再说一遍。这句话不会发给 AI。", style = MaterialTheme.typography.bodySmall)
+                Text("If this is incorrect, tap “Incorrect” and say it again. This message is not sent to the AI.", style = MaterialTheme.typography.bodySmall)
             }
         },
         confirmButton = {
             Button(onClick = onSave, enabled = !pending.saving, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(if (pending.saving) "正在保存…" else "对，保存", style = MaterialTheme.typography.titleMedium)
+                Text(if (pending.saving) "Saving…" else "Yes, save", style = MaterialTheme.typography.titleMedium)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !pending.saving, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text("不对", style = MaterialTheme.typography.titleMedium)
+                Text("Incorrect", style = MaterialTheme.typography.titleMedium)
             }
         },
         properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn),
