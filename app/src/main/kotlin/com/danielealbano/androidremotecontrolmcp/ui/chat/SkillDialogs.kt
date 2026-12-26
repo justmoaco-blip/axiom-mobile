@@ -100,7 +100,7 @@ fun PlaySheet(
         )
         if (skills.isEmpty()) {
             Text(
-                "还没有技能。先用「录制操作」录一个。",
+                "No saved skills yet. Record one using “Record action”.",
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(24.dp),
             )
