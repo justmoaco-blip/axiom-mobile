@@ -138,5 +138,5 @@ fun SkillsViewModel.addVerifyAfter(
 
 fun SkillsViewModel.addHandOverAtEnd() =
     updateDraft { d ->
-        d.copy(steps = d.steps + SkillStep.HandOver("到这里交给你确认"))
+        d.copy(steps = d.steps + SkillStep.HandOver("Hand this step over to you for confirmation"))
     }
