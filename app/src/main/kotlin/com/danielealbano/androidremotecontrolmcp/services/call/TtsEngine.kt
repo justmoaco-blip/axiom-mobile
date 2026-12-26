@@ -18,9 +18,10 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Offline English text-to-speech using sherpa-onnx and the single-speaker Piper Lessac voice.
- * Lessac is an English male voice. The speech pack is downloaded once on first voice call and is
- * kept in app-private storage; it is not part of the APK or the separate AXIOM language model.
+ * Offline English text-to-speech using sherpa-onnx and the single-speaker Piper John voice.
+ * John is a deeper US English male voice. Its public-domain training data is suitable for private
+ * and commercial use. The compact int8 speech pack downloads once on first voice call; it is not
+ * part of the APK or the separate AXIOM language model.
  */
 @Singleton
 class TtsEngine
@@ -75,7 +76,7 @@ class TtsEngine
                     maxNumSentences = 1,
                 )
             tts = OfflineTts(assetManager = null, config = config)
-            Log.i(TAG, "English male TTS loaded rate=${tts?.sampleRate()} speakers=${tts?.numSpeakers()}")
+            Log.i(TAG, "English male John TTS loaded rate=${tts?.sampleRate()} speakers=${tts?.numSpeakers()}")
         }
 
         /**
@@ -162,10 +163,10 @@ class TtsEngine
 
         companion object {
             private const val TAG = "MCP:Tts"
-            const val MODEL_SUBDIR = "tts/vits-piper-en_US-lessac-medium"
-            private const val MODEL_FILE = "en_US-lessac-medium.onnx"
+            const val MODEL_SUBDIR = "tts/vits-piper-en_US-john-medium-int8"
+            private const val MODEL_FILE = "en_US-john-medium.int8.onnx"
             private const val DATA_DIR = "espeak-ng-data"
-            private const val MIN_MODEL_BYTES = 50_000_000L
+            private const val MIN_MODEL_BYTES = 15_000_000L
             private const val MAX_ARCHIVE_BYTES = 200L * 1024 * 1024
             private const val MAX_EXTRACTED_FILE_BYTES = 150L * 1024 * 1024
             private const val DOWNLOAD_PROGRESS = 0.9f
@@ -177,8 +178,8 @@ class TtsEngine
             private const val READ_MS = 120_000
             private const val BUFFER = 64 * 1024
             private val OK_RANGE = 200..299
-            private const val ARCHIVE_NAME = "vits-piper-en_US-lessac-medium.tar.bz2"
+            private const val ARCHIVE_NAME = "vits-piper-en_US-john-medium-int8.tar.bz2"
             private const val ARCHIVE_URL =
-                "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-lessac-medium.tar.bz2"
+                "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-john-medium-int8.tar.bz2"
         }
     }
