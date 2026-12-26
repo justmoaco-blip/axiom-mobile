@@ -28,7 +28,7 @@ import com.danielealbano.androidremotecontrolmcp.services.provider.ProviderSetup
 import com.danielealbano.androidremotecontrolmcp.ui.viewmodels.ProviderSetupViewModel
 
 /**
- * Shows the "添加服务商" card whenever the local rules queued one, from any input. Lives at the
+ * Shows the "Add provider" card whenever the local rules queued one, from any input. Lives at the
  * root next to the vault prompt, so a sentence said to the power-button wake lands here too.
  */
 @Composable
@@ -38,7 +38,7 @@ fun ProviderSetupPrompt(viewModel: ProviderSetupViewModel = hiltViewModel()) {
     val context = LocalContext.current
     LaunchedEffect(saved) {
         saved?.let {
-            Toast.makeText(context, "已添加服务商：$it", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Provider added: $it", Toast.LENGTH_SHORT).show()
             viewModel.savedShown()
         }
     }
@@ -53,7 +53,7 @@ private fun ProviderSetupDialog(
     val existing = setup.existing
     AlertDialog(
         onDismissRequest = viewModel::dismiss,
-        title = { Text(if (existing != null) "更新「${existing.name}」" else "添加服务商") },
+        title = { Text(if (existing != null) "Update “${existing.name}”" else "Add provider") },
         text = {
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -69,14 +69,14 @@ private fun ProviderSetupDialog(
                 KeyField(setup.draft.apiKey, onChange = { key -> viewModel.edit { it.copy(apiKey = key) } })
                 KeyCheckSection(setup, onCheck = viewModel::check, onModel = viewModel::chooseModel)
                 if (!setup.activeAlreadyUses) UseForActiveRow(setup, viewModel::setUseForActive)
-                if (existing != null) Hint("会替换「${existing.name}」原来的密钥，用它的联系人不受影响。")
+                if (existing != null) Hint("This replaces the existing key for “${existing.name}”. Contacts using this provider will not be affected.")
                 setup.error?.let { Hint(it, error = true) }
-                Hint("密钥只存在这台手机上。这句话没有发给 AI，也不会出现在聊天记录里。")
+                Hint("The key is stored only on this phone. It is not sent to the AI or included in chat history.")
             }
         },
         confirmButton = {
             Button(onClick = viewModel::confirm, enabled = setup.canSave, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(if (setup.saving) "正在保存…" else "保存", style = MaterialTheme.typography.titleMedium)
+                Text(if (setup.saving) "Saving…" else "Save", style = MaterialTheme.typography.titleMedium)
             }
         },
         dismissButton = {
@@ -85,7 +85,7 @@ private fun ProviderSetupDialog(
                 enabled = !setup.saving,
                 modifier = Modifier.heightIn(min = 56.dp),
             ) {
-                Text("取消", style = MaterialTheme.typography.titleMedium)
+                Text("Cancel", style = MaterialTheme.typography.titleMedium)
             }
         },
         // The key is on screen: keep it out of screenshots and the recents thumbnail.
