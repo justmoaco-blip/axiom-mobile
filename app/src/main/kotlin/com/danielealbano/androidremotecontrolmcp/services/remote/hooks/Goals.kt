@@ -73,13 +73,13 @@ object GoalJudge {
         goal: String,
         criteria: String,
     ): String =
-        "【目标模式】目标：$goal\n达成标准：$criteria\n" +
-            "请一直做到满足全部标准为止。每轮停下时，说明这一轮做了什么、拿什么证明、还差什么。"
+        "[Goal mode] Goal: $goal\nSuccess criteria: $criteria\n" +
+            "Continue until every criterion is met. At the end of each round, explain what you did, what evidence supports it, and what remains."
 
     fun followUp(
         round: Int,
         missing: String,
-    ): String = "【目标模式 第${round}轮】还没达成：$missing\n请接着做。停下时说明做了什么、拿什么证明、还差什么。"
+    ): String = "[Goal mode, round $round] Not complete yet: $missing\nContinue. When you stop, explain what you did, what evidence supports it, and what remains."
 
     /** What the phone's model is asked about [run]'s latest round, with what it found missing last time. */
     fun messages(
@@ -87,13 +87,13 @@ object GoalJudge {
         reply: String,
     ): List<ChatMessage> {
         val system =
-            "你是验收员，只根据代理这一轮的回复判断目标是否已经按标准达成。代理自己说「做完了」不算数，" +
-                "要看它给出的结果和证据是否满足每一条标准；看不出证据就算没达成。" +
-                "只回一个 JSON，不要别的字：{\"done\": true 或 false, \"missing\": \"还差什么，一两句，直接写给代理看\"}"
+            "You are an evaluator. Judge whether the goal was met according to the success criteria, based only on the agent’s reply for this round. " +
+                "The agent saying it is done is not evidence. Check the results and evidence against every criterion; if the evidence does not clearly satisfy a criterion, mark the goal as incomplete. " +
+                "Return only JSON, with no extra text: {\"done\": true or false, \"missing\": \"what remains, in one or two sentences, written directly to the agent\"}"
         val before = if (run.missing.isBlank()) FIRST_ROUND else "The previous evaluation found this still missing: ${run.missing}"
         val user =
-            "目标：${run.goal}\n达成标准：${run.criteria}\n现在是第 ${run.round} 轮。$before\n\n" +
-                "代理这一轮的回复：\n${reply.takeLast(REPLY_MAX)}"
+            "Goal: ${run.goal}\nSuccess criteria: ${run.criteria}\nThis is round ${run.round}. $before\n\n" +
+                "Agent reply for this round:\n${reply.takeLast(REPLY_MAX)}"
         return listOf(ChatMessage("system", system), ChatMessage("user", user))
     }
 
