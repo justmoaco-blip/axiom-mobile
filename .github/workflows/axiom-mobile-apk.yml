@@ -21,7 +21,7 @@ permissions:
 
 concurrency:
   group: axiom-mobile-apk-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-foss-debug:
