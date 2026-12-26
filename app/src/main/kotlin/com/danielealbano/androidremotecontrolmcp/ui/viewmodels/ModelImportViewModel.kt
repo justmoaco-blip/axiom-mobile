@@ -156,7 +156,7 @@ class ModelImportViewModel
                             _ui.update { it.copy(listing = RepoListing.Ready(link, models), weights = pick) }
                             pick?.let { readHeader(it) }
                         },
-                        onFailure = { e -> _ui.update { it.copy(listing = RepoListing.Failed(e.message ?: "读取失败")) } },
+                        onFailure = { e -> _ui.update { it.copy(listing = RepoListing.Failed(e.message ?: "Could not read repository listing")) } },
                     )
                 }
         }
