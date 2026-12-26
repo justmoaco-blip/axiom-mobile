@@ -111,7 +111,7 @@ class TaskTools
             step: Int,
             route: List<SkillStep>,
         ): String {
-            val result = coordinator.runSteps("回到第 $step 步", route)
+            val result = coordinator.runSteps("Return to step $step", route)
             val went = result.status == SkillRunStatus.DONE
             return if (went) "$DONE\nreplayed from the app's first screen" else "status: failed\n${result.message}"
         }
