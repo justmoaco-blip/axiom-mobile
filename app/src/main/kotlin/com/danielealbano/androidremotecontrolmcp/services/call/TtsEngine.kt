@@ -143,6 +143,7 @@ class TtsEngine
         ) {
             val root = destination.canonicalFile
             val rootPrefix = root.path + File.separator
+            val hardLinks = mutableListOf<Pair<File, File>>()
             TarArchiveInputStream(BZip2CompressorInputStream(BufferedInputStream(FileInputStream(archive)))).use { tar ->
                 var entry = tar.nextTarEntry
                 while (entry != null) {
@@ -162,6 +163,12 @@ class TtsEngine
                                 output.parentFile.toPath().relativize(linkTarget.toPath()),
                             )
                         }
+                        entry.isLink -> {
+                            val linkTarget = File(root, entry.linkName).canonicalFile
+                            check(linkTarget.path.startsWith(rootPrefix)) { "Unsafe hard link in voice archive: ${entry.name}" }
+                            output.parentFile?.let { check(it.mkdirs() || it.isDirectory) }
+                            hardLinks += output to linkTarget
+                        }
                         entry.isFile -> {
                             check(entry.size <= MAX_EXTRACTED_FILE_BYTES) { "Voice archive entry is too large" }
                             output.parentFile?.let { check(it.mkdirs() || it.isDirectory) }
@@ -170,6 +177,11 @@ class TtsEngine
                     }
                     entry = tar.nextTarEntry
                 }
+            }
+            hardLinks.forEach { (output, target) ->
+                check(target.isFile) { "Voice archive hard-link target is missing" }
+                if (Files.exists(output.toPath()) || Files.isSymbolicLink(output.toPath())) output.delete()
+                Files.createLink(output.toPath(), target.toPath())
             }
         }
 
