@@ -58,7 +58,7 @@ class TtsEngine
         @Synchronized
         fun load() {
             if (tts != null) return
-            val dir = modelDir() ?: error("语音包未安装")
+            val dir = modelDir() ?: error("Voice package is not installed")
             val vits =
                 OfflineTtsVitsModelConfig(
                     model = File(dir, MODEL_FILE).path,
@@ -85,7 +85,7 @@ class TtsEngine
             speaker: Int,
             onChunk: (ShortArray) -> Boolean,
         ) {
-            val engine = tts ?: error("语音引擎未加载")
+            val engine = tts ?: error("Speech engine is not loaded")
             engine.generateWithCallback(text, speaker.coerceIn(0, (engine.numSpeakers() - 1).coerceAtLeast(0)), SPEED) { samples ->
                 if (onChunk(toPcm(samples))) 1 else 0
             }
@@ -109,7 +109,7 @@ class TtsEngine
                 conn.connectTimeout = CONNECT_MS
                 conn.readTimeout = READ_MS
                 conn.instanceFollowRedirects = true
-                check(conn.responseCode in OK_RANGE) { "下载失败 HTTP ${conn.responseCode}: $url" }
+                check(conn.responseCode in OK_RANGE) { "Download failed HTTP ${conn.responseCode}: $url" }
                 val total = conn.contentLengthLong.takeIf { it > 0 } ?: 0L
                 val tmp = File(into.path + ".part")
                 conn.inputStream.use { input ->
@@ -125,7 +125,7 @@ class TtsEngine
                         }
                     }
                 }
-                check(tmp.renameTo(into)) { "无法写入 ${into.name}" }
+                check(tmp.renameTo(into)) { "Unable to write ${into.name}" }
             } finally {
                 conn.disconnect()
             }
