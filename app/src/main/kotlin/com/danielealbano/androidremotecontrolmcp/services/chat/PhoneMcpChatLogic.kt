@@ -270,7 +270,7 @@ object PhoneMcpChatLogic {
         Regex("""^(如何|怎么|怎样|什么是|为什么|能否告诉|可不可以告诉|帮我看看|解释一下|how do i|how can i|what is|what are|why|when|where|who|can you tell me|can you explain|could you explain|explain)""", RegexOption.IGNORE_CASE)
     private val CONTROL_PREFIX =
         Regex(
-            """^(打开|开启|启动|进入|切换到|关掉|关闭|退出|回到|返回|点击|点一下|滑动|上滑|下滑|左滑|右滑|截图|锁屏|解锁|拨打|打电话|发短信|去设置|open|launch|start|enter|switch to|close|quit|exit|go back|back|return|tap|click|swipe|scroll|take screenshot|screenshot|lock|unlock|call|dial|text|send sms|send message|send a message|send text|send email|go to settings|turn on|turn off|enable|disable|connect|disconnect|search|find|order|buy|book|download|install|share|copy|paste|delete|rename|create|save|set)""",
+            """^(打开|开启|启动|进入|切换到|关掉|关闭|退出|回到|返回|点击|点一下|滑动|上滑|下滑|左滑|右滑|截图|锁屏|解锁|拨打|打电话|发短信|去设置|open|launch|start|enter|switch to|close|quit|exit|go back|back|return|tap|click|swipe|scroll|take screenshot|screenshot|lock|unlock|call|dial|text|send sms|send message|send a message|send text|send email|go to settings|turn on|turn off|enable|disable|connect|disconnect|search|find|compare|draft|order|buy|book|download|install|share|copy|paste|delete|rename|create|save|set)""",
             RegexOption.IGNORE_CASE,
         )
     private val CONTROL_VERB =
