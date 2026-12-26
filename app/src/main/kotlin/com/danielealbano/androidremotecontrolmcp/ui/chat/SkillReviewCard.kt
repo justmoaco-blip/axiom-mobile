@@ -62,17 +62,17 @@ fun SkillReviewCard(
             modifier = Modifier.widthIn(max = MaxBubbleWidth + EXTRA_WIDTH),
         ) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("录好的操作 · ${skill.name}", style = MaterialTheme.typography.titleSmall)
+                Text("Recorded task · ${skill.name}", style = MaterialTheme.typography.titleSmall)
                 StepList(skill, active, focus, actions)
                 Text(
-                    "长按拖动调整顺序；点选一步可以针对它给我提修改意见",
+                    "Press and hold to reorder steps. Tap a step to give feedback about it.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (active) {
-                    TextButton(onClick = { actions.onReview(null) }) { Text("整理完了") }
+                    TextButton(onClick = { actions.onReview(null) }) { Text("Finish review") }
                 } else {
-                    TextButton(onClick = { actions.onReview(skill.name) }) { Text("继续整理") }
+                    TextButton(onClick = { actions.onReview(skill.name) }) { Text("Continue review") }
                 }
             }
         }
@@ -116,7 +116,7 @@ private fun StepList(
                 Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 Icon(
                     Icons.Default.DragIndicator,
-                    contentDescription = "长按拖动",
+                    contentDescription = "Press and hold to drag",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -156,7 +156,7 @@ private class StepDrag {
     }
 }
 
-/** Looks up an app's name by package, so the card says 「设置」 rather than com.android.settings. */
+/** Looks up an app's name by package, so the card shows “Settings” rather than com.android.settings. */
 @Composable
 private fun rememberAppName(): (String) -> String? {
     val pm = LocalContext.current.packageManager
