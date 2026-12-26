@@ -50,7 +50,7 @@ class SkillCoordinator
             repository.load()
             val skill =
                 repository.find(name)
-                    ?: return refused(name, "没有叫「$name」的技能")
+                    ?: return refused(name, "No skill named “$name”")
             return runSkill(skill, params)
         }
 
@@ -81,7 +81,7 @@ class SkillCoordinator
             saved: Boolean = true,
         ): SkillRunResult {
             if (!mutex.tryLock()) {
-                return refused(skill.name, "「${_running.value ?: "另一个技能"}」还在运行，等它结束再试")
+                return refused(skill.name, "“${_running.value ?: "another skill"}” is still running. Wait for it to finish before trying again.")
             }
             return try {
                 _running.value = skill.name
