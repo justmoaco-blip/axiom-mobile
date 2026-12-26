@@ -28,16 +28,16 @@ data class RemoteView(
 
 /** The words for where the link to a computer stands. Pure. */
 object RemoteLines {
-    const val CONNECTING = "正在连接电脑…"
-    const val ONLINE = "电脑在线"
-    const val UNBOUND = "这台电脑已解绑"
+    const val CONNECTING = "Connecting to computer…"
+    const val ONLINE = "Computer online"
+    const val UNBOUND = "This computer has been unpaired"
 
     fun of(status: LinkStatus): String =
         when (status.state) {
             LinkState.CONNECTING -> CONNECTING
             LinkState.ONLINE -> ONLINE
-            LinkState.OFFLINE -> "电脑不在线，正在重试"
-            LinkState.REJECTED -> "配对已失效"
+            LinkState.OFFLINE -> "Computer offline. Retrying…"
+            LinkState.REJECTED -> "Pairing expired"
         }
 }
 
@@ -120,6 +120,6 @@ internal class RemoteChatSync(
     ): NativeChatUiState = if (remote?.contact == contact) copy(remote = change(remote)) else this
 
     private companion object {
-        const val NOT_DELIVERED = "没能把你的决定送到电脑上，请等连上后再点一次。"
+        const val NOT_DELIVERED = "Could not send your decision to the computer. Wait for it to reconnect, then try again."
     }
 }
