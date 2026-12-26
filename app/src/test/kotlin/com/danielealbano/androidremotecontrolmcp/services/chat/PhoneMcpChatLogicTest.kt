@@ -20,14 +20,14 @@ class PhoneMcpChatLogicTest {
     @Test
     fun formatChatError_providerHttpErrorIsShownAsIs() {
         val msg = PhoneMcpChatLogic.formatChatError("HTTP 401: invalid api key")
-        assertEquals("服务商出错：HTTP 401: invalid api key", msg)
+        assertEquals("Provider error: HTTP 401: invalid api key", msg)
         assertFalse(msg.contains("provider.json"))
     }
 
     @Test
     fun formatChatError_suTimeoutIsRetryable() {
         val msg = PhoneMcpChatLogic.formatChatError("su timeout")
-        assertTrue(msg.contains("超时"))
+        assertTrue(msg.contains("timed out"))
     }
 
     @Test
@@ -36,8 +36,8 @@ class PhoneMcpChatLogicTest {
             PhoneMcpChatLogic.formatChatError(
                 "wake su timeout: Magisk su 或 local_wake.sh 卡住（常见于 am force-stop）",
             )
-        assertTrue(msg.contains("机上操控"))
-        assertFalse(msg.contains("对话超时"))
+        assertTrue(msg.contains("On-device control timed out"))
+        assertFalse(msg.contains("The chat request timed out"))
     }
 
     @Test
@@ -46,7 +46,7 @@ class PhoneMcpChatLogicTest {
             PhoneMcpChatLogic.formatChatError(
                 "BAD REQUEST: Syntax error. HTTP verb {}POST unhandled.",
             )
-        assertTrue(msg.contains("本地对话服务") || msg.contains("重试"))
+        assertTrue(msg.contains("local chat service") || msg.contains("Try again"))
         assertFalse(msg.contains("{}POST"))
     }
 
@@ -61,7 +61,7 @@ class PhoneMcpChatLogicTest {
     fun parseChatResponse_errorField() {
         val r = PhoneMcpChatLogic.parseChatResponse("""{"ok":false,"error":"engine overloaded"}""")
         assertFalse(r.ok)
-        assertTrue(PhoneMcpChatLogic.formatChatError(r.error).contains("繁忙"))
+        assertTrue(PhoneMcpChatLogic.formatChatError(r.error).contains("busy"))
     }
 
     @Test
@@ -210,6 +210,21 @@ class PhoneMcpChatLogicTest {
         assertTrue(PhoneMcpChatLogic.isPhoneControlIntent("你帮我启动麦当劳"))
         assertTrue(PhoneMcpChatLogic.isPhoneControlIntent("帮我在美团点一份外卖"))
         assertTrue(PhoneMcpChatLogic.isPhoneControlIntent("用淘宝搜一下手机支架"))
+    }
+
+    @Test
+    fun isPhoneControlIntent_englishCommandsAreRecognised() {
+        assertTrue(PhoneMcpChatLogic.isPhoneControlIntent("Open WhatsApp"))
+        assertTrue(PhoneMcpChatLogic.isPhoneControlIntent("Please open WhatsApp"))
+        assertTrue(PhoneMcpChatLogic.isPhoneControlIntent("Could you turn on Wi-Fi"))
+        assertTrue(PhoneMcpChatLogic.isPhoneControlIntent("In WhatsApp, send a message to Precious"))
+        assertTrue(PhoneMcpChatLogic.isPhoneControlIntent("Using Chrome, search for JAMB registration"))
+    }
+
+    @Test
+    fun isPhoneControlIntent_englishQuestionsStayChat() {
+        assertFalse(PhoneMcpChatLogic.isPhoneControlIntent("How do I open WhatsApp?"))
+        assertFalse(PhoneMcpChatLogic.isPhoneControlIntent("Can you tell me how to open WhatsApp?"))
     }
 
     @Test
