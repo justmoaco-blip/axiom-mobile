@@ -407,7 +407,15 @@ class ModelGateway
             val provider = if (choice.onDevice) null else providers.firstOrNull { it.id == choice.providerId }
             val onPhone = provider?.takeIf { LocalModels.isLocal(it) }
             val model = onPhone?.let { choice.model.ifBlank { it.models.firstOrNull().orEmpty() } }
-            val notReady = model?.let { local.wake(it) }
+            // The legacy on-device choice uses the Magisk helper on port 8765. On ordinary
+            // unrooted phones that service is deliberately never started; fail with setup
+            // guidance instead of attempting a dead loopback connection.
+            val notReady =
+                if (choice.onDevice && !RootHelper.present()) {
+                    "No AI model is connected. Add an AI provider, or download and select an on-device model in Settings."
+                } else {
+                    model?.let { local.wake(it) }
+                }
             val spec = model?.takeIf { notReady == null }?.let { local.spec(it) }
             // The whole history is stored; what is sent is cut to the model's window, oldest turns first.
             val named = choice.model.ifBlank { provider?.models?.firstOrNull().orEmpty() }
