@@ -92,10 +92,10 @@ class LocalSttModel
 
         companion object {
             const val SAMPLE_RATE = 16_000
-            const val SIZE_MB = 25
+            const val SIZE_MB = 44
             const val NOT_INSTALLED = "Speech recognition is not installed. Open Settings → Chat and voice and download Built-in speech recognition (about 25 MB, one-time download)."
             private const val TAG = "MCP:LocalStt"
-            private const val MODEL_SUBDIR = "stt/zipformer-zh-14m"
+            private const val MODEL_SUBDIR = "stt/zipformer-en-20m"
             private const val ENCODER = "encoder.onnx"
             private const val DECODER = "decoder.onnx"
             private const val JOINER = "joiner.onnx"
@@ -106,7 +106,7 @@ class LocalSttModel
             private const val SILENCE_AFTER_SPEECH_S = 1.2f
             private const val MAX_UTTERANCE_S = 20f
             private const val MIRROR =
-                "https://hf-mirror.com/csukuangfj/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23/resolve/main"
+                "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-20M-2023-02-17/resolve/main"
             private val MODEL_FILES =
                 listOf(
                     ENCODER to "encoder-epoch-99-avg-1.int8.onnx",
