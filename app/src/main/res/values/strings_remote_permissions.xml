@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="remote_permission_deny_explain">Deny and explain why</string>
-    <string name="remote_permission_reason_hint">For example: Don't change this file. Tell me what you plan to do first.</string>
+    <string name="remote_permission_reason_hint">For example: Don&apos;t change this file. Tell me what you plan to do first.</string>
     <string name="remote_permission_send">Send</string>
 </resources>
