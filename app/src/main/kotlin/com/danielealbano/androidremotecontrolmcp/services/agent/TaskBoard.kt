@@ -175,7 +175,7 @@ internal class Planner(
         if (!board.planned) return "The plan had no steps. Reply with plan and a list of short steps."
         events.planned(board.items())
         val listed = board.steps.mapIndexed { index, step -> "${index + 1}.$step" }.joinToString("；")
-        events.step(AgentStep((if (changed) "改计划：" else "定计划：") + listed))
+        events.step(AgentStep((if (changed) "Plan updated: " else "Plan set: ") + listed))
         return "Plan ${if (changed) "changed" else "saved"}. Start with step 1 and put \"step\": 1 in your reply."
     }
 
@@ -199,7 +199,7 @@ internal class Planner(
         if (kept) {
             events.step(
                 AgentStep(
-                    "记下：" +
+                    "Noted: " +
                         move.text
                             .trim()
                             .replace('\n', ' ')
@@ -264,7 +264,7 @@ internal class Planner(
     private fun followPlan(move: AgentMove.Call) {
         val from = board.at
         if (!board.moveTo(move.step, move.outcome)) return
-        events.step(AgentStep("第${board.at}步：${board.steps[board.at - 1]}"))
+        events.step(AgentStep("Step ${board.at}: ${board.steps[board.at - 1]}"))
         events.planned(board.items())
         if (from in 1 until board.at) pending = board.rethinkAfter(from, move.outcome)
     }
