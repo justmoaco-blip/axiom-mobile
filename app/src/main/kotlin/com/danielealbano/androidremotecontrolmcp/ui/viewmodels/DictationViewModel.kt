@@ -74,7 +74,7 @@ class DictationViewModel
             val message =
                 when {
                     local is LocalOutcome.Handled -> local.message
-                    outcome.isFailure -> outcome.exceptionOrNull()?.message ?: "听写失败"
+                    outcome.isFailure -> outcome.exceptionOrNull()?.message ?: "Dictation failed"
                     else -> null
                 }
             val text = spoken.takeIf { local !is LocalOutcome.Handled && outcome.isSuccess && it.isNotEmpty() }
