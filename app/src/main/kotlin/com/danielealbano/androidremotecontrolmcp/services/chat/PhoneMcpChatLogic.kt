@@ -247,14 +247,14 @@ object PhoneMcpChatLogic {
 
     private val EN_POLITE_PREFIX =
         Regex(
-            """^(?:(?:please|kindly)\\s+|(?:could|can|would)\\s+you\\s+|help\\s+me\\s+|I\\s+(?:want|need)\\s+you\\s+to\\s+)+""",
+            """^(?:(?:please|kindly)\s+|(?:could|can|would)\s+you\s+|help\s+me\s+|I\s+(?:want|need)\s+you\s+to\s+)+""",
             RegexOption.IGNORE_CASE,
         )
 
     /** Tasks inside a named app, in Chinese or English. */
     private val IN_APP_TASK =
         Regex(
-            """^(在|用|去|到)\\S{1,10}?(里|上)?(点|买|搜索?|查|看|订|叫|下单|找)|^(?:in|on|using|with|through)\\s+.{1,40}?\\s+(?:tap|click|search|look up|find|order|buy|book|check|view|open|send|message|call|download|install|share|copy|paste|delete|edit|update)\\b""",
+            """^(在|用|去|到)\S{1,10}?(里|上)?(点|买|搜索?|查|看|订|叫|下单|找)|^(?:in|on|using|with|through)\s+.{1,40}?\s+(?:tap|click|search|look up|find|order|buy|book|check|view|open|send|message|call|download|install|share|copy|paste|delete|edit|update)\b""",
             RegexOption.IGNORE_CASE,
         )
 
