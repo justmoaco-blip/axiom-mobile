@@ -135,7 +135,7 @@ class InAppTools
         }
 
         companion object {
-            const val NEEDS_ACCESSIBILITY = "还不能操作手机：请先在 系统设置 → 无障碍 里打开本应用的无障碍服务"
+            const val NEEDS_ACCESSIBILITY = "Phone control is unavailable. Enable this app’s accessibility service in System settings → Accessibility."
             private const val SERVER_NAME = "in-app-agent"
             private const val LOOPBACK = "http://127.0.0.1"
         }
