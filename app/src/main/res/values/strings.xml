@@ -461,13 +461,14 @@ You can disable this feature on this page at any time.</string>
     <string name="settings_storage_subtitle">Storage locations, file limits</string>
 
     <!-- About Screen -->
-    <string name="about_author_section">Author</string>
+    <string name="about_author_section">Original author</string>
     <string name="about_author_name">Daniele Salvatore Albano</string>
     <string name="about_links_section">Links</string>
     <string name="about_link_github">GitHub Repository</string>
     <string name="about_link_license">GNU GPLv3 or later</string>
     <string name="about_link_issues">Report an Issue</string>
     <string name="about_attributions_section">Attributions</string>
+    <string name="about_attribution_fork">AXIOM MOBILE fork: justmoaco-blip/axiom-mobile</string>
     <string name="about_attribution_upstream">Based on android-remote-control-mcp (MIT licence)</string>
     <string name="about_attribution_dbip">IP geolocation data by DB-IP (db-ip.com), licensed under CC BY 4.0.</string>
     <string name="about_footer">Copyright 2026–2027 Daniele Salvatore Albano. Licensed under GPLv3 or later, without warranty.</string>
