@@ -60,8 +60,8 @@ class VoskSpeechClient
          */
         fun prepare(startHelper: () -> Unit) {
             val port = ChatHttpServer.STT_PORT
-            val chinese = languageFor(null)?.startsWith("zh") != false
-            val route = SttRoute(LocalPorts.isOpen(port), helperGone, local.available(), chinese)
+            val languageSupported = languageFor(null)?.startsWith("en") == true
+            val route = SttRoute(LocalPorts.isOpen(port), helperGone, local.available(), languageSupported)
             if (!route.shouldStartHelper()) return
             runCatching(startHelper)
             helperGone = !LocalPorts.isOpen(port)
