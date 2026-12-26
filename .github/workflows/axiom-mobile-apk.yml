@@ -59,6 +59,30 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Build pinned llama.cpp Android ARM64 runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch b8226 https://github.com/ggml-org/llama.cpp /tmp/llama.cpp
+          cmake -S /tmp/llama.cpp -B /tmp/llama.cpp/build-android \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_LATEST_HOME/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-28 \
+            -DGGML_NATIVE=OFF \
+            -DGGML_OPENMP=OFF \
+            -DGGML_LLAMAFILE=OFF \
+            -DLLAMA_OPENSSL=OFF \
+            -DBUILD_SHARED_LIBS=OFF \
+            -DLLAMA_BUILD_SERVER=ON \
+            -DLLAMA_BUILD_TESTS=OFF \
+            -DLLAMA_BUILD_EXAMPLES=OFF
+          cmake --build /tmp/llama.cpp/build-android --target llama-server --config Release --parallel 2
+          mkdir -p app/src/main/jniLibs/arm64-v8a
+          install -m 755 /tmp/llama.cpp/build-android/bin/llama-server app/src/main/jniLibs/arm64-v8a/libllama-server-exec.so
+          file app/src/main/jniLibs/arm64-v8a/libllama-server-exec.so
+          readelf -h app/src/main/jniLibs/arm64-v8a/libllama-server-exec.so | grep -E 'Class:|Machine:'
+
       - name: Download pinned speech runtime
         run: python3 scripts/fetch_sherpa_onnx.py
 
