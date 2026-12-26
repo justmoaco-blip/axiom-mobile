@@ -13,8 +13,9 @@ import java.io.BufferedInputStream
 import java.io.File
 import java.io.FileInputStream
 import java.net.HttpURLConnection
-import java.security.MessageDigest
 import java.net.URL
+import java.nio.file.Files
+import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -40,7 +41,12 @@ class TtsEngine
         fun modelDir(): File? =
             listOfNotNull(context.getExternalFilesDir(null), context.filesDir)
                 .map { File(it, MODEL_SUBDIR) }
-                .firstOrNull { File(it, MODEL_FILE).length() > MIN_MODEL_BYTES && File(it, DATA_DIR).isDirectory }
+                .firstOrNull {
+                    File(it, MODEL_FILE).length() > MIN_MODEL_BYTES &&
+                        File(it, "tokens.txt").isFile &&
+                        File(it, "$DATA_DIR/phontab").isFile &&
+                        File(it, DATA_DIR).isDirectory
+                }
 
         fun isReady(): Boolean = tts != null || modelDir() != null
 
