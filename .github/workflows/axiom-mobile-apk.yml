@@ -54,6 +54,26 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Prepare persistent AXIOM release signing
+        env:
+          AXIOM_KEYSTORE_BASE64: ${{ secrets.AXIOM_KEYSTORE_BASE64 }}
+          AXIOM_KEYSTORE_PASSWORD: ${{ secrets.AXIOM_KEYSTORE_PASSWORD }}
+          AXIOM_KEY_ALIAS: ${{ secrets.AXIOM_KEY_ALIAS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$AXIOM_KEYSTORE_BASE64" || { echo "::error::Missing AXIOM_KEYSTORE_BASE64 repository secret"; exit 1; }
+          test -n "$AXIOM_KEYSTORE_PASSWORD" || { echo "::error::Missing AXIOM_KEYSTORE_PASSWORD repository secret"; exit 1; }
+          test -n "$AXIOM_KEY_ALIAS" || { echo "::error::Missing AXIOM_KEY_ALIAS repository secret"; exit 1; }
+          printf '%s' "$AXIOM_KEYSTORE_BASE64" | base64 --decode > app/axiom-release.jks
+          test -s app/axiom-release.jks
+          cat > keystore.properties <<EOF
+          storeFile=app/axiom-release.jks
+          storePassword=$AXIOM_KEYSTORE_PASSWORD
+          keyAlias=$AXIOM_KEY_ALIAS
+          keyPassword=$AXIOM_KEYSTORE_PASSWORD
+          EOF
+
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
@@ -147,21 +167,29 @@ jobs:
           path: .dbip-cache
           key: axiom-dbip-${{ runner.os }}-v1
 
-      - name: Build FOSS debug APK
-        run: ./gradlew assembleFossDebug
+      - name: Run FOSS unit tests and build signed release APK
+        run: ./gradlew testFossDebugUnitTest assembleFossRelease
 
-      - name: Verify APK exists and report size
+      - name: Verify signed release APK identity and report size
+        shell: bash
         run: |
-          APK="app/build/outputs/apk/foss/debug/app-foss-debug.apk"
+          set -euo pipefail
+          APK="app/build/outputs/apk/foss/release/app-foss-release.apk"
+          test -s "$APK"
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)"
+          "$BUILD_TOOLS/apksigner" verify --verbose "$APK"
+          PACKAGE="$("$BUILD_TOOLS/aapt" dump badging "$APK" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p")"
+          test "$PACKAGE" = "com.danielealbano.androidremotecontrolmcp"
+          echo "Verified package identity: $PACKAGE"
           test -s "$APK"
           ls -lh "$APK"
-          sha256sum "$APK" | tee app/build/outputs/apk/foss/debug/app-foss-debug.apk.sha256
+          sha256sum "$APK" | tee app/build/outputs/apk/foss/release/app-foss-release.apk.sha256
 
       - name: Verify bundled Qwen model weights
         shell: bash
         run: |
           set -euo pipefail
-          APK="app/build/outputs/apk/foss/debug/app-foss-debug.apk"
+          APK="app/build/outputs/apk/foss/release/app-foss-release.apk"
           unzip -l "$APK" | grep -F 'assets/models/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf'
           unzip -l "$APK" | grep -F 'assets/models/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf' | grep -q '397813696'
           echo "Verified: Qwen GGUF model weights are packaged in the APK."
@@ -170,14 +198,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          APK="app/build/outputs/apk/foss/debug/app-foss-debug.apk"
+          APK="app/build/outputs/apk/foss/release/app-foss-release.apk"
           unzip -l "$APK" | grep -F 'assets/tts/vits-piper-en_US-john-medium-int8.tar.bz2' >/dev/null
           echo "Verified: adult male English Piper voice pack is packaged in the APK."
 
       - name: Verify bundled ARM64 runtime
         run: |
           set -euo pipefail
-          APK="app/build/outputs/apk/foss/debug/app-foss-debug.apk"
+          APK="app/build/outputs/apk/foss/release/app-foss-release.apk"
           unzip -l "$APK" | grep -q 'lib/arm64-v8a/libllama-server-exec.so'
           echo "Verified: ARM64 llama.cpp runtime is present."
 
@@ -186,8 +214,8 @@ jobs:
         with:
           name: axiom-mobile-foss-debug
           path: |
-            app/build/outputs/apk/foss/debug/app-foss-debug.apk
-            app/build/outputs/apk/foss/debug/app-foss-debug.apk.sha256
+            app/build/outputs/apk/foss/release/app-foss-release.apk
+            app/build/outputs/apk/foss/release/app-foss-release.apk.sha256
           retention-days: 30
 
       - name: Publish direct APK download
@@ -196,11 +224,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          APK="app/build/outputs/apk/foss/debug/app-foss-debug.apk"
+          APK="app/build/outputs/apk/foss/release/app-foss-release.apk"
           TAG="axiom-build-${GITHUB_RUN_NUMBER}"
           gh release create "$TAG" "$APK" \
             --target "$GITHUB_SHA" \
             --title "AXIOM Mobile build #${GITHUB_RUN_NUMBER}" \
-            --notes "Installable AXIOM FOSS debug APK. Bundled offline Qwen model and Piper adult male English voice." \
+            --notes "Signed installable AXIOM FOSS release APK. Bundled offline Qwen model and Piper adult male English voice. Same-signature future releases update in place and retain app data." \
             --prerelease
 
