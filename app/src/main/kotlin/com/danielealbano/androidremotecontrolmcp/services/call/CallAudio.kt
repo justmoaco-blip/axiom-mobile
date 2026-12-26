@@ -62,7 +62,7 @@ class CallAudio(
                         .build(),
                 ).setBufferSizeInBytes(bytes)
                 .build()
-        check(rec.state == AudioRecord.STATE_INITIALIZED) { "无法打开麦克风" }
+        check(rec.state == AudioRecord.STATE_INITIALIZED) { "Unable to open the microphone" }
         if (AcousticEchoCanceler.isAvailable()) {
             aec = AcousticEchoCanceler.create(rec.audioSessionId)?.also { it.enabled = true }
             echoCancellerActive = aec?.enabled == true
