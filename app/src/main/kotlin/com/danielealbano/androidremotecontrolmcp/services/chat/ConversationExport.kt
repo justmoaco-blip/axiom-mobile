@@ -19,7 +19,7 @@ object ConversationExport {
         contact: String,
         messages: List<ChatBubble>,
     ): String {
-        val head = "# ${title.ifBlank { UNTITLED }}\n\n与「$contact」的对话，共 ${messages.size} 条。"
+        val head = "# ${title.ifBlank { UNTITLED }}\n\nConversation with “$contact”, ${messages.size} messages."
         val said = messages.mapNotNull { message -> entry(message, contact) }
         return (listOf(head) + said).joinToString("\n\n") + "\n"
     }
