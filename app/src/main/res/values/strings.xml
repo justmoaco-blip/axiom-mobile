@@ -435,9 +435,9 @@ You can disable this feature on this page at any time.</string>
     <string name="native_chat_provider">Root assistant model</string>
     <string name="native_chat_provider_missing">No model configured for the root assistant</string>
     <string name="native_chat_endpoint">API endpoint</string>
-    <string name="local_stt_title">Built-in speech recognition</string>
-    <string name="local_stt_installed">Installed. Dictation, wake-up and calls work without root or an internet connection (Chinese only).</string>
-    <string name="local_stt_missing">Not installed. Download it once (about %1$d MB) to use offline speech recognition for dictation, wake-up and calls without root access.</string>
+    <string name="local_stt_title">English offline speech recognition</string>
+    <string name="local_stt_installed">Installed. English dictation, wake-up and calls work offline without root access.</string>
+    <string name="local_stt_missing">Not installed. Download the English speech pack once (about %1$d MB) for offline dictation, wake-up and calls without root access.</string>
     <string name="local_stt_download">Download speech recognition</string>
     <string name="native_chat_stt">Root assistant speech recognition</string>
     <string name="native_chat_stt_up">Listening</string>
