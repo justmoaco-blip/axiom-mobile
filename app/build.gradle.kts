@@ -410,6 +410,7 @@ dependencies {
     // Voice calls: on-device text-to-speech (sherpa-onnx, VITS/Kokoro/Matcha). Published on GitHub
     // releases only, so the AAR is vendored: https://github.com/k2-fsa/sherpa-onnx/releases/tag/v1.13.8
     implementation(files("libs/sherpa-onnx-1.13.8.aar"))
+    implementation(libs.commons.compress)
 
     // Kotlinx
     implementation(libs.kotlinx.serialization.json)
