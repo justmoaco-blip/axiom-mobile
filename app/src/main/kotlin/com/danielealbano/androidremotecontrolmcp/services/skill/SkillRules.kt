@@ -22,6 +22,11 @@ object PaymentGuard {
             "place order",
             "submit order",
             "confirm payment",
+            "confirm order",
+            "checkout",
+            "buy now",
+            "purchase",
+            "complete purchase",
         )
 
     fun blocks(label: String): Boolean {
@@ -124,32 +129,32 @@ object SkillValidator {
     fun problems(skill: Skill): List<String> {
         val out = mutableListOf<String>()
         val bareName = SkillMatcher.key(skill.name).replace(SkillParams.ANY_PLACEHOLDER, "")
-        if (bareName.isEmpty()) out += "技能名称不能为空，也不能只有参数"
-        if (skill.name.length > MAX_NAME) out += "技能名称最多 $MAX_NAME 个字"
-        if (skill.steps.isEmpty()) out += "技能至少要有一步"
-        if (skill.steps.size > MAX_STEPS) out += "技能最多 $MAX_STEPS 步"
+        if (bareName.isEmpty()) out += "Skill name cannot be blank or contain only parameters"
+        if (skill.name.length > MAX_NAME) out += "Skill name cannot exceed $MAX_NAME characters"
+        if (skill.steps.isEmpty()) out += "A skill must contain at least one step"
+        if (skill.steps.size > MAX_STEPS) out += "A skill cannot contain more than $MAX_STEPS steps"
         val declared = skill.params.map { it.name }.toSet()
         val undeclared = SkillParams.namesUsed(skill).filterNot { it in declared }
-        if (undeclared.isNotEmpty()) out += "参数没有声明：${undeclared.joinToString("、")}"
+        if (undeclared.isNotEmpty()) out += "Undeclared parameters: ${undeclared.joinToString(", ")}"
         if (skill.params
                 .map { it.name }
                 .distinct()
                 .size != skill.params.size
         ) {
-            out += "参数名重复"
+            out += "Parameter names must be unique"
         }
-        skill.steps.forEachIndexed { i, step -> stepProblem(step)?.let { out += "第 ${i + 1} 步：$it" } }
+        skill.steps.forEachIndexed { i, step -> stepProblem(step)?.let { out += "Step ${i + 1}: $it" } }
         return out
     }
 
     private fun stepProblem(step: SkillStep): String? =
         when (step) {
             is SkillStep.Launch -> {
-                if (PACKAGE.matches(step.packageName)) null else "应用包名不对：${step.packageName}"
+                if (PACKAGE.matches(step.packageName)) null else "Invalid app package name: ${step.packageName}"
             }
 
             is SkillStep.Tap -> {
-                if (step.ocr && step.target.text.isNullOrBlank()) "截图找字点击需要写要找的文字" else selectorProblem(step.target)
+                if (step.ocr && step.target.text.isNullOrBlank()) "A screenshot text-tap step must specify the text to find" else selectorProblem(step.target)
             }
 
             is SkillStep.Wait -> {
@@ -187,31 +192,31 @@ object SkillValidator {
                     .size
             }.getOrDefault(-1)
         return when {
-            step.templateWidth !in 1..ImageMatcher.MAX_SIDE || step.templateHeight !in 1..ImageMatcher.MAX_SIDE -> "图片模板尺寸不对"
-            bytes != expected -> "图片模板数据不完整"
-            step.width < 1 || step.height < 1 -> "图片区域大小不对"
+            step.templateWidth !in 1..ImageMatcher.MAX_SIDE || step.templateHeight !in 1..ImageMatcher.MAX_SIDE -> "Invalid image template dimensions"
+            bytes != expected -> "Image template data is incomplete"
+            step.width < 1 || step.height < 1 -> "Invalid image region size"
             else -> null
         }
     }
 
     private fun collectProblem(step: SkillStep.Collect): String? =
         when {
-            step.maxItems !in 1..MAX_COLLECT_ITEMS -> "收集条数要在 1–$MAX_COLLECT_ITEMS 之间"
-            step.maxScrolls !in 1..MAX_COLLECT_SCROLLS -> "滑动次数要在 1–$MAX_COLLECT_SCROLLS 之间"
-            step.pauseMs !in MIN_PAUSE_MS..MAX_PAUSE_MS -> "每次滑动的间隔要在 $MIN_PAUSE_MS–$MAX_PAUSE_MS 毫秒之间"
+            step.maxItems !in 1..MAX_COLLECT_ITEMS -> "Collected item count must be between 1 and $MAX_COLLECT_ITEMS"
+            step.maxScrolls !in 1..MAX_COLLECT_SCROLLS -> "Scroll count must be between 1 and $MAX_COLLECT_SCROLLS"
+            step.pauseMs !in MIN_PAUSE_MS..MAX_PAUSE_MS -> "Scroll delay must be between $MIN_PAUSE_MS and $MAX_PAUSE_MS ms"
             else -> null
         }
 
     private fun selectorProblem(s: NodeSelector): String? =
-        if (s.isEmpty) "没有说明要点哪个控件（文字、资源 id 或类名至少一个）" else textProblem(s.text.orEmpty(), allowEmpty = true)
+        if (s.isEmpty) "No target control specified (provide text, a resource ID or a class name)" else textProblem(s.text.orEmpty(), allowEmpty = true)
 
     private fun textProblem(
         text: String,
         allowEmpty: Boolean,
     ): String? =
         when {
-            !allowEmpty && text.isBlank() -> "核对的文字不能为空"
-            text.length > MAX_TEXT -> "文字太长（最多 $MAX_TEXT 字）"
+            !allowEmpty && text.isBlank() -> "Verification text cannot be blank"
+            text.length > MAX_TEXT -> "Text is too long (maximum $MAX_TEXT characters)"
             else -> null
         }
 }
