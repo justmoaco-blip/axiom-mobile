@@ -94,7 +94,7 @@ internal class Guards(
         val paysByNode = node.isNotEmpty() && move.tool !in TOUCH_NOTHING && PaymentGuard.blocks(words)
         val pays = paysByNode || PaymentGuard.blocks(said)
         val target = (screen.labels[node] ?: words).ifEmpty { said }.take(TARGET_CHARS)
-        return if (pays) Halt(RunStatus.HANDED_OVER, "到「$target」这一步了，付款和下单由你自己确认") else refusedApp(appsOf(move))
+        return if (pays) Halt(RunStatus.HANDED_OVER, "Reached “$target”. You must confirm payment and placing the order yourself.") else refusedApp(appsOf(move))
     }
 
     /** Why the task cannot go on from [screen], or null: a person is needed, or the app in front was not allowed. */
@@ -112,7 +112,7 @@ internal class Guards(
 
     private suspend fun refusedApp(apps: List<String>): Halt? {
         val refused = apps.filter { it.isNotEmpty() }.firstOrNull { !allowed(it) } ?: return null
-        return Halt(RunStatus.STOPPED, "你没有允许操作「${tools.appName(refused)}」（可在 设置 → 应用授权 里更改）")
+        return Halt(RunStatus.STOPPED, "You did not allow access to “${tools.appName(refused)}”. Change this under Settings → App permissions.")
     }
 
     private suspend fun allowed(app: String): Boolean {
@@ -157,12 +157,12 @@ object ModelTrouble {
                 ?.get(1)
                 ?.toIntOrNull()
         return when {
-            code == null -> "模型没有回应：连不上，或等太久了"
-            code == UNAUTHORIZED || code == FORBIDDEN -> "模型没有回应：密钥不对或已经失效（HTTP $code）"
-            code == NOT_FOUND -> "模型没有回应：模型名或接口地址不对（HTTP $code）"
-            code == TOO_MANY -> "模型没有回应：请求太频繁，或额度用完了（HTTP $code）"
-            code >= SERVER_ERRORS -> "模型没有回应：服务商那边出错了（HTTP $code）"
-            else -> "模型没有回应（HTTP $code）"
+            code == null -> "The model did not respond: connection failed or timed out."
+            code == UNAUTHORIZED || code == FORBIDDEN -> "The model did not respond: the API key is incorrect or expired (HTTP $code)."
+            code == NOT_FOUND -> "The model did not respond: the model name or API URL is incorrect (HTTP $code)."
+            code == TOO_MANY -> "The model did not respond: too many requests or the usage limit has been reached (HTTP $code)."
+            code >= SERVER_ERRORS -> "The model did not respond: the provider returned an error (HTTP $code)."
+            else -> "The model did not respond (HTTP $code)."
         }
     }
 }
