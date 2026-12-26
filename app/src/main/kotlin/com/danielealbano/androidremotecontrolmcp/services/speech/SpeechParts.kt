@@ -128,11 +128,11 @@ object ModelDownloads {
             conn.connectTimeout = CONNECT_MS
             conn.readTimeout = READ_MS
             conn.instanceFollowRedirects = true
-            check(conn.responseCode in HTTP_OK..HTTP_OK_LAST) { "下载失败 HTTP ${conn.responseCode}" }
+            check(conn.responseCode in HTTP_OK..HTTP_OK_LAST) { "Download failed HTTP ${conn.responseCode}" }
             val total = conn.contentLengthLong.coerceAtLeast(0)
             val part = File(into.path + ".part")
             conn.inputStream.use { input -> copy(input, part, total, onPart) }
-            check(part.renameTo(into)) { "无法写入 ${into.name}" }
+            check(part.renameTo(into)) { "Unable to write ${into.name}" }
         } finally {
             conn.disconnect()
         }
