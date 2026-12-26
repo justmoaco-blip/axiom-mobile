@@ -501,7 +501,7 @@ You can disable this feature on this page at any time.</string>
 
     <!-- Network Security Warning -->
     <string name="network_warning_title">Network Exposure Warning</string>
-    <string name="network_warning_message">Binding to 0.0.0.0 or to a specific IP address makes the MCP server accessible to:\n\n\u2022 All devices on your current Wi-Fi network, or on the network of that address (a VPN, for example)\n\u2022 Devices connected to your hotspot\n\u2022 Potentially other devices depending on network configuration\n\nThis is a SECURITY RISK on public/untrusted networks.\n\nOnly use this option on trusted private networks.</string>
+    <string name="network_warning_message">Binding to 0.0.0.0 or to a specific IP address makes the MCP server accessible to:\n\n• All devices on your current Wi-Fi network, or on the network of that address (a VPN, for example)\n• Devices connected to your hotspot\n• Potentially other devices depending on network configuration\n\nThis is a SECURITY RISK on public/untrusted networks.\n\nOnly use this option on trusted private networks.</string>
     <string name="network_warning_confirm">I Understand, Continue</string>
     <string name="network_warning_cancel">Cancel</string>
 
