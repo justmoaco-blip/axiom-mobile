@@ -104,7 +104,7 @@ class SkillCoordinator
                 result
             } catch (cancelled: CancellationException) {
                 _lastResult.value = SkillRunResult(
-                    SkillRunStatus.FAILED,
+                    SkillRunStatus.STOPPED,
                     skill.name,
                     0,
                     skill.steps.size,
