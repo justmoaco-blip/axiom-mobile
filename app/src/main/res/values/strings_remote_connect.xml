@@ -38,7 +38,7 @@
     <string name="remote_connect_paste_link">Paste Pairing Link</string>
     <string name="remote_connect_manual_address">Enter Address Manually</string>
     <!-- Troubleshooting -->
-    <string name="remote_connect_troubleshoot_camera">Can't scan? Check camera permission on your phone.</string>
+    <string name="remote_connect_troubleshoot_camera">Can&apos;t scan? Check camera permission on your phone.</string>
     <string name="remote_connect_troubleshoot_link">Use the pairing link instead of the QR code.</string>
     <string name="remote_connect_troubleshoot_manual">If neither works, enter the computer address and port manually.</string>
     <!-- Hints -->
@@ -46,6 +46,6 @@
     <string name="remote_connect_hint_qr_valid">The QR code and pairing link do not expire. They act like keys to this computer, so do not share them in group chats or post screenshots publicly.</string>
     <string name="remote_connect_hint_keep_running">After pairing, keep Paseo running on the computer. If it sleeps or shuts down, your phone will show it as offline.</string>
     <!-- Info text -->
-    <string name="remote_connect_info_relay">By default, the connection uses Paseo's relay (relay.paseo.sh). The computer and phone do not need to be on the same network.</string>
+    <string name="remote_connect_info_relay">By default, the connection uses Paseo&apos;s relay (relay.paseo.sh). The computer and phone do not need to be on the same network.</string>
     <string name="remote_connect_info_secure">Messages sent through the relay are end-to-end encrypted. Direct connections using a manually entered address are not encrypted and should only be used on a local or private network.</string>
 </resources>
