@@ -41,7 +41,7 @@ class DocumentReader
         suspend fun read(uri: Uri): Result<ReadDocument> =
             withContext(ioDispatcher) {
                 runCatching {
-                    val name = ContentNames.displayName(context, uri, "文件")
+                    val name = ContentNames.displayName(context, uri, "File")
                     val mime = context.contentResolver.getType(uri).orEmpty()
                     ReadDocument(name, mime, extract(uri, name, mime))
                 }
@@ -78,7 +78,7 @@ class DocumentReader
                 }
 
                 ext in LEGACY_OFFICE -> {
-                    throw IllegalArgumentException("暂不支持 .$ext，请另存为 .docx 或 PDF 后再添加")
+                    throw IllegalArgumentException("The .$ext format is not supported yet. Save it as .docx or PDF before adding it.")
                 }
 
                 ext in TextExtractors.PLAIN_EXTENSIONS || mime.startsWith("text/") || mime.isBlank() -> {
@@ -86,7 +86,7 @@ class DocumentReader
                 }
 
                 else -> {
-                    throw IllegalArgumentException("不支持的文件类型：$mime")
+                    throw IllegalArgumentException("Unsupported file type: $mime")
                 }
             }
         }
@@ -158,8 +158,8 @@ class DocumentReader
 
         private suspend fun image(uri: Uri): Extracted {
             val bitmap = open(uri).use { BitmapFactory.decodeStream(it) }
-            requireNotNull(bitmap) { "图片无法解码" }
-            val text = ocr.recognize(bitmap) ?: error("OCR 引擎不可用")
+            requireNotNull(bitmap) { "Could not decode image" }
+            val text = ocr.recognize(bitmap) ?: error("OCR engine is unavailable")
             return Extracted(text, ocr = true)
         }
 
