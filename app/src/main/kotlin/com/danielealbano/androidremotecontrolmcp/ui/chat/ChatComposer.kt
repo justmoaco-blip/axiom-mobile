@@ -125,6 +125,7 @@ class SkillActions(
     val onRecord: () -> Unit = {},
     val onPlay: () -> Unit = {},
     val onStopRecording: () -> Unit = {},
+    val onStopPlayback: () -> Unit = {},
     val onClearFocus: () -> Unit = {},
 )
 
