@@ -230,7 +230,7 @@ class TtsEngine
             private const val DOWNLOAD_PROGRESS = 0.9f
             private const val DEFAULT_RATE = 22_050
             private const val THREADS = 2
-            private const val SPEED = 1.0f
+            private const val SPEED = 0.92f
             private const val PCM_SCALE = 32767f
             private const val CONNECT_MS = 20_000
             private const val READ_MS = 120_000
