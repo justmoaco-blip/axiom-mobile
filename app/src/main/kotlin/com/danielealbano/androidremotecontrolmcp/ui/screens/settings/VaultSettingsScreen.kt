@@ -66,10 +66,10 @@ fun VaultSettingsScreen(
 
     Column(modifier = modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text("私人保险箱") },
+            title = { Text("Private vault") },
             navigationIcon = {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                 }
             },
             actions = { ManualEntryMenu(onManualAdd = viewModel::startNew) },
@@ -93,11 +93,11 @@ private fun ManualEntryMenu(onManualAdd: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) {
-            Icon(Icons.Default.MoreVert, contentDescription = "更多")
+            Icon(Icons.Default.MoreVert, contentDescription = "More")
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
-                text = { Text("手动输入（适合密码）") },
+                text = { Text("Enter manually (recommended for passwords)") },
                 onClick = {
                     open = false
                     onManualAdd()
@@ -124,7 +124,7 @@ private fun VaultList(
         item { PrivacyNote(loadError, onReset = viewModel::resetVault) }
         item {
             Text(
-                if (slots.isEmpty()) "还没有内容。" else "已保存（点一下可以手动修改）",
+                if (slots.isEmpty()) "还没有内容。" else "Saved (tap an item to edit it manually)",
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(top = 8.dp),
             )
@@ -133,7 +133,7 @@ private fun VaultList(
             SlotCard(slot = slot, onEdit = { viewModel.startEdit(slot.id) }, onDelete = { viewModel.delete(slot.id) })
         }
         if (log.isNotEmpty()) {
-            item { Text("最近的填写记录", style = MaterialTheme.typography.titleMedium) }
+            item { Text("Recent autofill history", style = MaterialTheme.typography.titleMedium) }
             items(log.take(LOG_ROWS), key = { "${it.timestamp}-${it.slotId}-${it.packageName}" }) {
                 LogRow(it, slots)
             }
@@ -149,11 +149,11 @@ private const val LOG_ROWS = 20
 private fun SayItHint(language: VoiceLanguage) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("跟助手说一句就能存", style = MaterialTheme.typography.titleLarge)
-            Text("在「对话」页按住麦克风，或长按电源键，这样说：", style = MaterialTheme.typography.bodyMedium)
+            Text("Tell the assistant what to save", style = MaterialTheme.typography.titleLarge)
+            Text("On the Chat page, press and hold the microphone or long-press the power button, then say:", style = MaterialTheme.typography.bodyMedium)
             VoiceDraftFormat.examples(language).forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
             Text(
-                "手机会先请你确认，这些话不会发给 AI。",
+                "Your phone will ask you to confirm first. These details are not sent to the AI.",
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -167,7 +167,7 @@ private fun PrivacyNote(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-            "只存在这台手机上，加密保存。助手只看得到名称，内容由手机直接填进输入框。",
+            "Stored encrypted on this phone only. The assistant can see the label, but the phone fills the actual value directly into the input field.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -182,23 +182,23 @@ private fun ResetRow(
 ) {
     var confirm by remember { mutableStateOf(false) }
     Text(
-        "$error。可能是恢复了备份或文件损坏，加密密钥不在这台手机上，内容无法找回。",
+        "$error. A backup may have been restored or the file may be damaged. The encryption key is not on this phone, so the contents cannot be recovered.",
         color = MaterialTheme.colorScheme.error,
         style = MaterialTheme.typography.bodySmall,
     )
-    TextButton(onClick = { confirm = true }) { Text("清空保险箱并重新开始") }
+    TextButton(onClick = { confirm = true }) { Text("Clear vault and start over") }
     if (confirm) {
         AlertDialog(
             onDismissRequest = { confirm = false },
-            title = { Text("清空保险箱？") },
-            text = { Text("所有已保存的内容都会被删除。") },
+            title = { Text("Clear the vault?") },
+            text = { Text("All saved entries will be deleted.") },
             confirmButton = {
                 TextButton(onClick = {
                     confirm = false
                     onReset()
-                }) { Text("清空") }
+                }) { Text("Clear") }
             },
-            dismissButton = { TextButton(onClick = { confirm = false }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } },
         )
     }
 }
@@ -226,15 +226,15 @@ private fun SlotCard(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("删除「${slot.label}」？") },
-            text = { Text("删除后无法恢复。") },
+            title = { Text("Delete “${slot.label}”?") },
+            text = { Text("This cannot be undone.") },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
                     onDelete()
-                }) { Text("删除") }
+                }) { Text("Delete") }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
         )
     }
 }
@@ -242,8 +242,8 @@ private fun SlotCard(
 private fun slotSummary(slot: VaultSlot): String =
     buildString {
         append(slot.category.label)
-        if (slot.sensitive) append(" · 每次填写先问你")
-        if (slot.allowedPackages.isNotEmpty()) append(" · 仅限 ${slot.allowedPackages.size} 个应用")
+        if (slot.sensitive) append(" · Ask before each autofill")
+        if (slot.allowedPackages.isNotEmpty()) append(" · Limited to ${slot.allowedPackages.size} apps")
     }
 
 @Composable
@@ -255,18 +255,18 @@ private fun SlotMenu(
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) {
-            Icon(Icons.Default.MoreVert, contentDescription = "「$label」的更多操作")
+            Icon(Icons.Default.MoreVert, contentDescription = "More actions for “$label”")
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
-                text = { Text("手动修改") },
+                text = { Text("Edit manually") },
                 onClick = {
                     open = false
                     onEdit()
                 },
             )
             DropdownMenuItem(
-                text = { Text("删除") },
+                text = { Text("Delete") },
                 onClick = {
                     open = false
                     onDelete()
