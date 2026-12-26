@@ -65,8 +65,8 @@ data class Verdict(
 object GoalJudge {
     private const val REPLY_MAX = 6000
     private const val MISSING_MAX = 400
-    private const val FIRST_ROUND = "（这是第一轮，之前没有验收反馈）"
-    private const val UNCLEAR = "没说清楚还差什么，请对照达成标准逐条检查"
+    private const val FIRST_ROUND = "(This is the first round; there is no previous evaluation feedback.)"
+    private const val UNCLEAR = "The remaining work is unclear. Check each success criterion one by one."
     private val json = Json { ignoreUnknownKeys = true }
 
     fun kickoff(
@@ -90,7 +90,7 @@ object GoalJudge {
             "你是验收员，只根据代理这一轮的回复判断目标是否已经按标准达成。代理自己说「做完了」不算数，" +
                 "要看它给出的结果和证据是否满足每一条标准；看不出证据就算没达成。" +
                 "只回一个 JSON，不要别的字：{\"done\": true 或 false, \"missing\": \"还差什么，一两句，直接写给代理看\"}"
-        val before = if (run.missing.isBlank()) FIRST_ROUND else "上一轮验收告诉它还差：${run.missing}"
+        val before = if (run.missing.isBlank()) FIRST_ROUND else "The previous evaluation found this still missing: ${run.missing}"
         val user =
             "目标：${run.goal}\n达成标准：${run.criteria}\n现在是第 ${run.round} 轮。$before\n\n" +
                 "代理这一轮的回复：\n${reply.takeLast(REPLY_MAX)}"
