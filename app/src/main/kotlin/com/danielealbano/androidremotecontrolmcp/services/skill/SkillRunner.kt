@@ -56,6 +56,9 @@ enum class SkillRunStatus {
     /** Stopped on purpose for the user: a hand-over step or a payment button. */
     HANDED_OVER,
 
+    /** The user explicitly stopped the replay. */
+    STOPPED,
+
     /** A step could not be done; nothing after it ran. */
     FAILED,
 }
