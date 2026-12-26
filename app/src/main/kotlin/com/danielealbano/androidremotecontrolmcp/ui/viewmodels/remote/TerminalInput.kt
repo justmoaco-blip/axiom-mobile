@@ -38,7 +38,7 @@ class TerminalInput internal constructor(
     }
 
     private companion object {
-        const val NOT_SENT = "没能发到电脑上的终端"
+        const val NOT_SENT = "Could not send the command to the computer’s terminal"
         val KEYS =
             mapOf(
                 "Enter" to "\r",
