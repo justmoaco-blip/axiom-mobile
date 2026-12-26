@@ -98,7 +98,9 @@ class ActionRecorder
         ): Planned =
             when (tool) {
                 "click_node", "tap_node" -> tapNode(args.stringArg("node_id"))
+
                 "tap" -> tapAt(args.floatArg("x"), args.floatArg("y"))
+
                 TextTapTools.TOOL_NAME -> args.stringArg("text")?.trim()?.takeIf { it.isNotEmpty() }
                     ?.let { Planned.TextTap(it) } ?: Planned.Nothing
                 "type_append_text", "type_insert_text" -> typing(args.stringArg("node_id"), args.stringArg("text"))
