@@ -168,7 +168,8 @@ private fun RunStatus(
             running != null -> "Running “$running”…"
             last == null -> return
             last.status == SkillRunStatus.DONE -> "“${last.skillName}” completed"
-            last.status == SkillRunStatus.HANDED_OVER -> "“${last.skillName}” stopped at step ${last.stoppedAt}: ${last.message}"
+            last.status == SkillRunStatus.HANDED_OVER -> "“${last.skillName}” handed over at step ${last.stoppedAt}: ${last.message}"
+            last.status == SkillRunStatus.STOPPED -> "“${last.skillName}” stopped by you."
             else -> "“${last.skillName}” did not finish (step ${last.stoppedAt ?: "-"}): ${last.message}"
         }
     val failed = running == null && last?.status == SkillRunStatus.FAILED
