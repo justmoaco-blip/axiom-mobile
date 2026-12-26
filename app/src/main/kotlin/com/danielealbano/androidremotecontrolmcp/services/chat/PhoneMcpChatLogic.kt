@@ -59,7 +59,7 @@ object PhoneMcpChatLogic {
      */
     fun isPhoneControlIntent(text: String): Boolean {
         val t = text.trim()
-        val core = t.replaceFirst(POLITE_PREFIX, "").trimStart('，', ',', ' ')
+        val core = t.replaceFirst(POLITE_PREFIX, "").replaceFirst(EN_POLITE_PREFIX, "").trimStart('，', ',', ' ')
         val isQuestion = QA_PREFIX.containsMatchIn(t) || QA_PREFIX.containsMatchIn(core)
         val isCommand =
             CONTROL_PREFIX.containsMatchIn(core) ||
@@ -243,12 +243,15 @@ object PhoneMcpChatLogic {
 
     /** Politeness and "I want" lead-ins that carry no meaning for routing. */
     private val POLITE_PREFIX =
+        Regex("""^(你)?(请你|请|麻烦你|麻烦|劳驾|能不能|能否|可不可以|可以)?(帮我|替我|给我|帮忙)?(我想要|我想|我要)?""")
+
+    private val EN_POLITE_PREFIX =
         Regex(
-            """^(你)?(请你|请|麻烦你|麻烦|劳驾|能不能|能否|可不可以|可以)?(帮我|替我|给我|帮忙)?(我想要|我想|我要)?|^(?:(?:please|kindly)\\s+)?(?:(?:could|can|would)\\s+you\\s+)?(?:(?:help\\s+me|do\\s+this\\s+for\\s+me)\\s+)?(?:(?:I\\s+want|I\\s+need)\\s+you\\s+to\\s+)?""",
+            """^(?:(?:please|kindly)\\s+|(?:could|can|would)\\s+you\\s+|help\\s+me\\s+|I\\s+(?:want|need)\\s+you\\s+to\\s+)+""",
             RegexOption.IGNORE_CASE,
         )
 
-    /** "在美团点一份外卖" / "用淘宝搜…" — a task inside a named app. */
+    /** Tasks inside a named app, in Chinese or English. */
     private val IN_APP_TASK =
         Regex(
             """^(在|用|去|到)\\S{1,10}?(里|上)?(点|买|搜索?|查|看|订|叫|下单|找)|^(?:in|on|using|with|through)\\s+.{1,40}?\\s+(?:tap|click|search|look up|find|order|buy|book|check|view|open|send|message|call|download|install|share|copy|paste|delete|edit|update)\\b""",
