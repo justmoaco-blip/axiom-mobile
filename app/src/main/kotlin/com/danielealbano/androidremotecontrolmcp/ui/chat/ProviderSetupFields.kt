@@ -51,9 +51,9 @@ import com.danielealbano.androidremotecontrolmcp.services.provider.ProviderSetup
 import com.danielealbano.androidremotecontrolmcp.services.provider.ProviderSetupLogic
 import kotlinx.coroutines.launch
 
-private const val CUSTOM = "自定义"
+private const val CUSTOM = "Custom"
 
-/** Which service: one of the presets, or "自定义" for any other OpenAI / Anthropic compatible address. */
+/** Which service: one of the presets, or "Custom" for any other OpenAI / Anthropic compatible address. */
 @Composable
 internal fun ServicePicker(
     presetId: String?,
@@ -61,7 +61,7 @@ internal fun ServicePicker(
 ) {
     val options = ProviderPresets.ALL.map { it.id to it.name } + (null to CUSTOM)
     Choice(
-        label = "服务商",
+        label = "Provider",
         current = ProviderPresets.byId(presetId)?.name ?: CUSTOM,
         options = options,
         onPick = onPick,
@@ -106,7 +106,7 @@ private fun <T> Choice(
 /** A preset's address, shown so the user can see where the key will be sent. */
 @Composable
 internal fun AddressLine(url: String) {
-    Hint("地址：$url")
+    Hint("Address: $url")
 }
 
 /** Name, address and API format for a service without a preset. */
@@ -123,7 +123,7 @@ internal fun CustomServiceFields(
             name.typed(v, v)
             onEdit { it.copy(name = v) }
         },
-        label = { Text("名称") },
+        label = { Text("Name") },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
@@ -133,7 +133,7 @@ internal fun CustomServiceFields(
             url.typed(v, v.trim())
             onEdit { it.copy(baseUrl = v.trim()) }
         },
-        label = { Text("地址（通常以 /v1 结尾）") },
+        label = { Text("Base URL (usually ends in /v1)") },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
         modifier = Modifier.fillMaxWidth(),
@@ -168,7 +168,7 @@ internal fun KeyField(
             field.typed(it, it.trim())
             onChange(it.trim())
         },
-        label = { Text("API 密钥") },
+        label = { Text("API key") },
         singleLine = true,
         visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
@@ -176,7 +176,7 @@ internal fun KeyField(
             IconButton(onClick = { visible = !visible }) {
                 Icon(
                     if (visible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                    contentDescription = if (visible) "隐藏密钥" else "显示密钥",
+                    contentDescription = if (visible) "Hide API key" else "Show API key",
                 )
             }
         },
@@ -195,7 +195,7 @@ internal fun KeyField(
         }
     }) {
         Icon(Icons.Default.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp))
-        Text("粘贴密钥", modifier = Modifier.padding(start = 6.dp))
+        Text("Paste API key", modifier = Modifier.padding(start = 6.dp))
     }
 }
 
@@ -208,29 +208,29 @@ internal fun KeyCheckSection(
 ) {
     when (val check = setup.check) {
         KeyCheck.Idle -> {
-            if (setup.canCheck) TextButton(onClick = onCheck) { Text("验证密钥") } else Hint("填好密钥后会自动验证。")
+            if (setup.canCheck) TextButton(onClick = onCheck) { Text("Verify API key") } else Hint("The key will be verified automatically once entered.")
         }
 
         KeyCheck.Checking -> {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                Text("正在验证密钥…", style = MaterialTheme.typography.bodyMedium)
+                Text("Verifying API key…", style = MaterialTheme.typography.bodyMedium)
             }
         }
 
         is KeyCheck.Ok -> {
             Text(
-                (if (setup.keyUnproven) "✓ 接上了" else "✓ 密钥可用") + "，找到 ${check.models.size} 个对话模型",
+                (if (setup.keyUnproven) "✓ Connected" else "✓ API key is valid") + ", found ${check.models.size} chat models",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
-            if (setup.keyUnproven) Hint("这家的模型列表不用密钥也能读到，密钥要等第一次对话时才能确认。")
+            if (setup.keyUnproven) Hint("This provider exposes its model list without a key. The key can only be verified during the first chat.")
             if (check.models.isNotEmpty()) {
                 // What the service reported, else the model-family estimate the context ring will use.
                 val provider = ProviderSetupLogic.toProvider(setup, newId = "")
-                val labelOf = { id: String -> "$id · ${ContextBudget.label(ContextBudget.window(provider, id))} 上下文" }
+                val labelOf = { id: String -> "$id · ${ContextBudget.label(ContextBudget.window(provider, id))} context" }
                 Choice(
-                    label = "用哪个模型",
+                    label = "Model",
                     current = labelOf(setup.model),
                     options = check.models.map { it.id to labelOf(it.id) },
                     onPick = onModel,
@@ -239,8 +239,8 @@ internal fun KeyCheckSection(
         }
 
         is KeyCheck.Failed -> {
-            Hint("验证没通过：${check.message}", error = true)
-            TextButton(onClick = onCheck) { Text("再试一次") }
+            Hint("Verification failed: ${check.message}", error = true)
+            TextButton(onClick = onCheck) { Text("Try again") }
         }
     }
 }
@@ -256,12 +256,12 @@ internal fun DocsStatus(setup: ProviderSetup) {
         is DocsImport.Reading -> {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                Text("正在读取 ${docs.host} 的文档…", style = MaterialTheme.typography.bodyMedium)
+                Text("Reading documentation from ${docs.host}…", style = MaterialTheme.typography.bodyMedium)
             }
         }
 
         is DocsImport.Found -> {
-            Hint("接口地址是从 ${docs.host} 的文档里读到的，不对可以直接改。")
+            Hint("The API URL was read from ${docs.host} documentation. You can edit it if it is incorrect.")
         }
 
         is DocsImport.Failed -> {
@@ -270,7 +270,7 @@ internal fun DocsStatus(setup: ProviderSetup) {
 
         DocsImport.None -> {
             if (draft.presetId == null && draft.baseUrl.isBlank()) {
-                Hint("没认出是哪家。把它的 API 文档链接发给我，我去读接口地址；也可以在上面选一家，或手动填写。")
+                Hint("Provider not recognised. Share its API documentation URL so the endpoint can be found, or choose a provider above or enter the details manually.")
             }
         }
     }
@@ -284,7 +284,7 @@ internal fun UseForActiveRow(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Checkbox(checked = setup.useForActive, onCheckedChange = onChange)
-        Text("让「${setup.activeName}」用这个服务商", style = MaterialTheme.typography.bodyMedium)
+        Text("Use this provider for “${setup.activeName}”", style = MaterialTheme.typography.bodyMedium)
     }
 }
 
