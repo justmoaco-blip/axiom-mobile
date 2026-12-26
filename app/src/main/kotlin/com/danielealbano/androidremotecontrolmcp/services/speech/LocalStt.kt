@@ -21,10 +21,8 @@ import javax.inject.Singleton
 import kotlin.math.max
 
 /**
- * The speech recogniser that lives inside the app: sherpa-onnx (already bundled for the call
- * voices) with a small streaming Chinese model, about 25 MB, downloaded once. It needs no root,
- * no network after the download and no recognition service from the phone's maker, which most
- * phones sold in China do not have.
+ * The speech recogniser that lives inside the app: sherpa-onnx with a compact streaming English model,
+ * about 44 MB, downloaded once. It needs no root and works without a network connection after download.
  */
 @Singleton
 class LocalSttModel
@@ -93,7 +91,7 @@ class LocalSttModel
         companion object {
             const val SAMPLE_RATE = 16_000
             const val SIZE_MB = 44
-            const val NOT_INSTALLED = "Speech recognition is not installed. Open Settings → Chat and voice and download Built-in speech recognition (about 25 MB, one-time download)."
+            const val NOT_INSTALLED = "Speech recognition is not installed. Open Settings → Chat and voice and download English offline speech recognition (about 44 MB, one-time download)."
             private const val TAG = "MCP:LocalStt"
             private const val MODEL_SUBDIR = "stt/zipformer-en-20m"
             private const val ENCODER = "encoder.onnx"
