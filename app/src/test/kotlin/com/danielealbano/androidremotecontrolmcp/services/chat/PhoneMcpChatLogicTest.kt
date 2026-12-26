@@ -219,6 +219,8 @@ class PhoneMcpChatLogicTest {
         assertTrue(PhoneMcpChatLogic.isPhoneControlIntent("Could you turn on Wi-Fi"))
         assertTrue(PhoneMcpChatLogic.isPhoneControlIntent("In WhatsApp, send a message to Precious"))
         assertTrue(PhoneMcpChatLogic.isPhoneControlIntent("Using Chrome, search for JAMB registration"))
+        assertTrue(PhoneMcpChatLogic.isPhoneControlIntent("Compare prices for a 64 GB memory card"))
+        assertTrue(PhoneMcpChatLogic.isPhoneControlIntent("Draft a WhatsApp message to a seller"))
     }
 
     @Test
